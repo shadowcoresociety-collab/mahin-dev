@@ -1,0 +1,25 @@
+# Source / build files
+*.tsx
+*.ts
+*.map
+.env*
+*.bak
+*.zip
+vite.config.*
+*.scss
+*.py
+__pycache__/
+
+# Config / backup
+prepros-6.config
+CLOUDFLARE_MANUAL_SETUP.md
+*.DS_Store
+
+# Excluded app builds
+apps/atlas-build/
+
+# Node
+node_modules/
+
+# Git
+.git/
