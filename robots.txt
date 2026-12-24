@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /apps/
+Disallow: /projects.html
+Disallow: /contact.html
+Disallow: /resume.html
+Disallow: /services.html
+Disallow: /skills.html
+Disallow: /blog.html
+Disallow: /about.html
+Disallow: /single.html

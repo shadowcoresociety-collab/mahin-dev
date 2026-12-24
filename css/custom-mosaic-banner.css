@@ -1,0 +1,33 @@
+/* Mahin: mosaic banner upgrade — edge-to-edge icon mosaic + light/shadow grading */
+.lifestyle-section { overflow-x: clip; }
+.lifestyle-section::before {
+  background:
+    radial-gradient(720px 360px at 50% 40%, rgba(255,189,57,.13), transparent 66%),
+    radial-gradient(1100px 620px at 50% 115%, rgba(255,189,57,.06), transparent 70%),
+    linear-gradient(180deg, #0b0d12 0%, #121620 100%);
+}
+.lifestyle-section::after {
+  background-image:
+    radial-gradient(120% 95% at 50% 45%, transparent 52%, rgba(0,0,0,.62) 100%),
+    radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 100% 100%, 26px 26px;
+  opacity: 1;
+}
+.lifestyle-section .mosaic-stage {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 80px);
+  z-index: 2; overflow: hidden; pointer-events: none;
+}
+.mosaic-stage svg.mosaic-tile { position: absolute; }
+.mosaic-tile.back  { color: rgba(255,255,255,.055); }
+.mosaic-tile.mid   { color: rgba(255,189,57,.42); mix-blend-mode: screen; }
+.mosaic-tile.front { color: rgba(255,215,106,.6); mix-blend-mode: screen; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+.lifestyle-section .lifestyle-grid, .lifestyle-section .lifestyle-banner { position: relative; z-index: 3; }
+.lifestyle-card { background: rgba(11,13,18,.66); backdrop-filter: blur(2px); }
+.lifestyle-banner {
+  background: rgba(11,13,18,.72); border: 1px solid rgba(255,189,57,.14); border-radius: 18px;
+  padding: 34px 30px; box-shadow: 0 24px 60px -30px rgba(0,0,0,.8); backdrop-filter: blur(2px);
+}
+.ftco-services { position: relative; z-index: 4; }
+@media (prefers-reduced-motion: reduce) {
+  .mosaic-tile { transition: none; }
+}

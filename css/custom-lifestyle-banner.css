@@ -1,0 +1,53 @@
+/* Mahin: Lifestyle counters + banner — dark telemetry SaaS, obsidian/gold */
+.lifestyle-section { position: relative; overflow: hidden; padding: 90px 0 80px; background: #0b0d12; isolation: isolate; }
+.lifestyle-section::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(620px 320px at 50% 0%, rgba(255,189,57,.10), transparent 70%),
+    radial-gradient(900px 520px at 85% 100%, rgba(255,189,57,.05), transparent 70%),
+    linear-gradient(180deg, #0b0d12 0%, #121620 100%);
+}
+.lifestyle-section::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .35;
+  background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+}
+.lifestyle-section .container { position: relative; z-index: 1; }
+.lifestyle-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-bottom: 74px; }
+@media (max-width: 991px) { .lifestyle-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 575px) { .lifestyle-grid { grid-template-columns: 1fr; } }
+.lifestyle-card {
+  position: relative; padding: 30px 22px 26px; text-align: center;
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,189,57,.16); border-radius: 14px;
+  transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; overflow: hidden;
+}
+.lifestyle-card::before {
+  content: ''; position: absolute; top: 0; left: -80%; width: 60%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255,189,57,.08), transparent);
+  animation: lifestyleShimmer 6s ease-in-out infinite;
+}
+@keyframes lifestyleShimmer { 0% { left: -80%; } 45% { left: 120%; } 100% { left: 120%; } }
+.lifestyle-card:hover { transform: translateY(-4px); border-color: rgba(255,189,57,.45); box-shadow: 0 18px 40px -18px rgba(0,0,0,.7); }
+.lifestyle-icon { display: inline-flex; color: #ffbd39; margin-bottom: 14px; animation: lifestylePulse 3.2s ease-in-out infinite; }
+.lifestyle-icon svg { width: 34px; height: 34px; }
+@keyframes lifestylePulse { 0%, 100% { opacity: .85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+.lifestyle-value { display: block; font-size: 40px; font-weight: 700; color: #fff; line-height: 1.1; }
+.lifestyle-label { display: block; margin-top: 6px; font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; color: #ffbd39; }
+.lifestyle-sub { display: block; margin-top: 10px; font-size: 15px; font-weight: 600; color: #fff; }
+.lifestyle-desc { margin: 6px 0 0; font-size: 13px; line-height: 1.65; color: rgba(255,255,255,.55); }
+.lifestyle-banner { position: relative; max-width: 68ch; margin: 0 auto; text-align: center; }
+.lifestyle-eyebrow { display: inline-block; padding: 7px 16px; border: 1px solid rgba(255,189,57,.4); border-radius: 999px; font-size: 11px; letter-spacing: 2.5px; color: #ffbd39; text-transform: uppercase; }
+.lifestyle-headline { margin: 22px 0 14px; font-size: clamp(28px, 4vw, 44px); font-weight: 700; color: #fff; line-height: 1.25; }
+.lifestyle-headline .gold { color: #ffbd39; }
+.lifestyle-summary { max-width: 68ch; margin: 0 auto 28px; font-size: 15px; line-height: 1.9; color: rgba(255,255,255,.65); }
+.lifestyle-ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.lifestyle-btn { display: inline-block; padding: 13px 34px; border-radius: 999px; font-size: 12px; letter-spacing: 2.5px; font-weight: 700; text-transform: uppercase; transition: background .3s ease, transform .3s ease, color .3s ease; }
+.lifestyle-btn.primary { background: #ffbd39; color: #0b0d12; border: 1px solid #ffbd39; }
+.lifestyle-btn.primary:hover { background: #ffd76a; transform: translateY(-2px); }
+.lifestyle-btn.ghost { background: transparent; color: #ffbd39; border: 1px solid rgba(255,189,57,.5); }
+.lifestyle-btn.ghost:hover { background: rgba(255,189,57,.12); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  .lifestyle-card::before, .lifestyle-icon { animation: none; }
+}

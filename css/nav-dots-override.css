@@ -1,0 +1,234 @@
+/* ============================================================
+   Mahin site-wide override — nav dot/bullet elimination,
+   hero stacking containment, transparent portrait blending.
+   MUST be linked AFTER css/style.css on every page.
+   ============================================================ */
+
+/* 1) Nav marker suppression: kill list bullets / pseudo dots on
+      top-level navigation only (toggler + dropdown carets untouched) */
+#ftco-navbar ul,
+#ftco-navbar ol,
+#ftco-navbar li,
+#ftco-navbar .nav,
+#ftco-navbar .nav-item,
+#ftco-navbar .navbar-nav {
+  list-style: none !important;
+  list-style-type: none !important;
+  list-style-image: none !important;
+}
+#ftco-navbar .nav-item::before,
+#ftco-navbar .nav-item::after,
+#ftco-navbar .nav-link::before,
+#ftco-navbar .nav-link::after {
+  content: none !important;
+  display: none !important;
+}
+/* NOTE: the intentional yellow hover underline lives on
+   .nav-link span::before — intentionally NOT suppressed. */
+
+/* 2) Stray carousel/pagination dots inside the header zone */
+#ftco-navbar .owl-dots,
+#ftco-navbar .owl-dot { display: none !important; }
+
+/* 3) Hero stacking context: explicit z-index + min-height so the
+      floating nameplate (positioned below the portrait column)
+      is never painted over by later sections (About Me etc.) */
+.hero {
+  position: relative !important;
+  z-index: 5 !important;
+  min-height: 640px;
+  overflow: visible;
+  padding-bottom: 90px !important; /* seats the nameplate badge inside the hero, above About */
+}
+.hero .hero-float-wrap { z-index: 6; }
+#about-section,
+.hero + section { position: relative; z-index: 1; }
+
+/* 4) Commanding portrait: the PNG is the UNTOUCHED source cutout (opaque
+      subject, full-bleed hem at the image bottom edge, soft silhouette
+      edges only). Render with cover (uniform scale, zero distortion),
+      bottom-centered so the hem grounds at the column base.
+      Do NOT stack mask-image/clip-path/blend on top — no double-masking. */
+.hero-float {
+  background-color: transparent !important;
+  background-size: cover !important;
+  background-position: center bottom !important;
+  background-repeat: no-repeat !important;
+  overflow: visible;
+}
+.hero-float > .overlay { display: none !important; }
+
+/* 5) Nameplate: natural top:100% seat — directly beneath the portrait's
+      bottom edge, inside the hero's 120px slider gap (zero overlap with
+      the subject or the About section). */
+.hero-float .hero-float-wrap { z-index: 6; }
+.hero-cloud-badge {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* 6) Mobile: column height 500px keeps `cover` scale at 0.289 so the
+      subject's full width (elbows included) fits the ~360px column with
+      ~66px side margins — complete, never chopped. */
+@media (max-width: 767.98px) {
+  .one-third.js-fullheight.hero-float { height: 500px !important; }
+}
+
+/* ============================================================
+   7) About Me portrait card — STRICTLY scoped to #about-section.
+      Hero portrait, nameplate, navbar and typing effect untouched.
+      Dedicated asset (about_portrait_master.png) — no filename
+      collision with the Hero (portrait_dark.png) or Contact (about.jpg).
+      Dark-studio charcoal/slate card with soft radial vignette +
+      whisper rim so the navy-shirt silhouette stays crisp.
+      No destructive fades, no interior masks — cover + center bottom.
+   ============================================================ */
+#about-section .about-portrait-card {
+  background-color: #22252b !important;
+  background-image:
+    url(../images/about_portrait_master.png),
+    radial-gradient(ellipse at 50% 35%, #272c36 0%, #22252b 55%, #1a1d23 100%) !important;
+  background-size: cover, cover !important;
+  background-position: center bottom, center !important;
+  background-repeat: no-repeat, no-repeat !important;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 70px rgba(0, 0, 0, 0.5),          /* soft vignette */
+    0 0 0 1px rgba(255, 255, 255, 0.05),        /* whisper rim */
+    0 18px 50px rgba(0, 0, 0, 0.4);             /* card lift */
+}
+
+/* ============================================================
+   8) Contact section left portrait card — STRICTLY scoped to
+      #contact-section. Hero, About, navbar, typing untouched.
+      Dedicated asset (contact_portrait_seated.png) — no
+      filename collision with Hero (portrait_dark.png) or About
+      (about_portrait_master.png). Uses <img> with object-fit:
+      contain for full framing (head → stool seat), dark studio
+      card background with radial gradient vignette.
+   ============================================================ */
+#contact-section .contact-portrait-card {
+  background-color: #181b21 !important;
+  background-image: radial-gradient(ellipse at center, #232731 0%, #16191f 100%) !important;
+  background-size: cover !important;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 20px 60px rgba(0, 0, 0, 0.45);
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 520px;
+}
+
+#contact-section .contact-portrait-img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  vertical-align: middle !important;
+  padding: 12px 16px !important;
+  border-radius: 2px;
+}
+
+/* Mobile: ensure card has sufficient height for seated frame */
+@media (max-width: 767.98px) {
+  #contact-section .contact-portrait-card { min-height: 520px; }
+  #contact-section .contact-portrait-img { padding: 8px 12px !important; }
+}
+
+/* Ensure left/right columns in contact row match height —
+   stretch both columns to the tallest child so the form card
+   exactly matches the portrait card's computed height. */
+#contact-section .block-9 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+}
+#contact-section .block-9 .col-md-6.d-flex {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* ============================================================
+   9) Contact form card — match portrait card height exactly,
+      center contents vertically & horizontally.
+      Scoped to #contact-section only; Hero/About/nav untouched.
+   ============================================================ */
+#contact-section .contact-form {
+  background: #ffffff !important;
+  border-radius: 4px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  height: 100% !important;
+  min-height: 721px !important;  /* match portrait card's actual computed height */
+  padding: 3rem 2.5rem !important;
+}
+
+#contact-section .contact-form .form-group {
+  width: 100%;
+  margin-bottom: 1.25rem !important;
+}
+
+#contact-section .contact-form .form-control {
+  background: #f8f9fa !important;
+  border: 1px solid #e9ecef !important;
+  border-radius: 4px !important;
+  padding: 0.875rem 1rem !important;
+  font-size: 1rem !important;
+  color: #212529 !important;
+  width: 100% !important;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#contact-section .contact-form .form-control:focus {
+  border-color: #ffbd39 !important;
+  box-shadow: 0 0 0 3px rgba(255, 189, 57, 0.15) !important;
+  outline: none !important;
+}
+
+#contact-section .contact-form textarea.form-control {
+  min-height: 140px !important;
+  resize: vertical !important;
+}
+
+#contact-section .contact-form .btn-primary {
+  background: #ffbd39 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  color: #121212 !important;
+  font-weight: 700 !important;
+  font-size: 1rem !important;
+  padding: 0.95rem 2rem !important;
+  margin-top: 0.5rem !important;
+  width: 100% !important;
+  transition: background 0.2s, transform 0.1s;
+}
+
+#contact-section .contact-form .btn-primary:hover,
+#contact-section .contact-form .btn-primary:focus {
+  background: #e6aa2f !important;
+  transform: translateY(-1px);
+}
+
+/* Mobile: compact but still centered */
+@media (max-width: 767.98px) {
+  #contact-section .contact-form {
+    min-height: auto !important;
+    padding: 2rem 1.5rem !important;
+  }
+  #contact-section .contact-form .form-group {
+    margin-bottom: 1rem !important;
+  }
+  #contact-section .contact-form .btn-primary {
+    padding: 0.85rem 1.5rem !important;
+  }
+}
