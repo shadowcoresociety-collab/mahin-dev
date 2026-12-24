@@ -87,6 +87,41 @@
 @media (prefers-reduced-motion: reduce) {
 	.bento-card, .ppill, .bento-inspect, .projects-search input, .carousel-track, .carousel-arrow { transition: none; }
 	.carousel-slide { animation: none; opacity: 1; transform: none; }
-	.carousel-slide::after { animation: none; display: none; }
-	.page-dot.page-dot-active { box-shadow: none; }
-}
+		.carousel-slide::after { animation: none; display: none; }
+		.page-dot.page-dot-active { box-shadow: none; }
+	}
+
+	/* Mahin: Playground section — interactive labs & experiments, dark editorial SaaS */
+	.playground-section { background: #0a0a0a; padding: 110px 0 100px; position: relative; overflow-x: clip; }
+	.playground-section::before {
+	  content: "";
+	  position: absolute;
+	  inset: 0;
+	  background: radial-gradient(900px 500px at 60% 20%, rgba(245,166,35,.10), transparent 60%), radial-gradient(1200px 700px at 40% 120%, rgba(245,166,35,.05), transparent 65%);
+	  pointer-events: none;
+	  z-index: 0;
+	}
+	.playground-section .container { position: relative; z-index: 3; }
+	.playground-eyebrow { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #f5a623; font-weight: 700; margin: 0 0 10px 0; display: block; }
+	.playground-heading { font-size: clamp(28px, 5vw, 44px); font-weight: 800; color: #fff; margin: 0 0 10px 0; letter-spacing: -1px; line-height: 1.2; }
+	.playground-sub { color: rgba(255,255,255,.62); font-size: 15px; line-height: 1.8; max-width: 62ch; margin: 0 auto 48px auto; }
+	.playground-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 48px 0; }
+	.playground-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+	@media (max-width: 991px) { .playground-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 620px) { .playground-grid { grid-template-columns: 1fr; } }
+	.playground-card-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+	.playground-card h3 { font-size: 17.5px; font-weight: 700; color: #fff; margin: 10px 0 8px 0; line-height: 1.4; }
+	.playground-card p { font-size: 13.5px; line-height: 1.7; color: rgba(255,255,255,.6); margin: 0 0 14px 0; flex-grow: 1; }
+	.playground-card .playground-inspect { align-self: flex-start; margin-top: auto; }
+	.shader-wrap { position: relative; margin: 14px 0 10px 0; }
+	.shader-canvas { width: 100%; height: 150px; background: #0a0a0a; border: 1px solid rgba(255,255,255,.09); border-radius: 10px; display: block; }
+	.shader-controls { display: flex; gap: 8px; margin-top: 10px; }
+	.shader-toggle { background: transparent; border: 1px solid rgba(245,166,35,.5); color: #f5a623; border-radius: 6px; padding: 5px 14px; font-size: 11px; letter-spacing: .6px; cursor: pointer; transition: border-color .25s, color .25s, background .25s; flex: 1; }
+	.shader-toggle:hover { border-color: #f5a623; color: #fff; background: rgba(245,166,35,.15); }
+	.sandbox-wrap { background: #0a0a0a; border: 1px solid rgba(255,255,255,.09); border-radius: 10px; padding: 12px; margin-top: 14px; }
+	.sandbox-json { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; color: #4ade80; white-space: pre-wrap; word-break: break-all; margin-top: 8px; line-height: 1.5; }
+	.sandbox-toggle { background: transparent; border: 1px solid rgba(245,166,35,.5); color: #f5a623; border-radius: 6px; padding: 5px 14px; font-size: 11px; letter-spacing: .6px; cursor: pointer; transition: border-color .25s, color .25s, background .25s; margin-top: 10px; }
+	.sandbox-toggle:hover { border-color: #f5a623; color: #fff; background: rgba(245,166,35,.15); }
+	@media (prefers-reduced-motion: reduce) {
+	  .playground-section::before { animation: none; display: none; }
+	}
