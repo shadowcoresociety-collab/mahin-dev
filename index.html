@@ -38,7 +38,7 @@
 <li class="nav-item"><a class="nav-link" href="services.html"><span>Services</span></a></li>
 <li class="nav-item"><a class="nav-link" href="skills.html"><span>Skills</span></a></li>
 <li class="nav-item"><a class="nav-link" href="projects.html"><span>Projects</span></a></li>
-<li class="nav-item"><a class="nav-link" href="#playground"><span>Playground</span></a></li>
+<li class="nav-item"><a class="nav-link" href="playground.html"><span>Playground</span></a></li>
 <li class="nav-item"><a class="nav-link" href="blog.html"><span>My Blog</span></a></li>
 <li class="nav-item"><a class="nav-link" href="contact.html"><span>Contact</span></a></li>
 </ul>
@@ -611,80 +611,6 @@
 </div>
 </div>
 </section>
-<section class="playground-section ftco-section" id="playground">
-  <div class="container">
-    <div class="row justify-content-center mb-5">
-      <div class="col-lg-8 text-center">
-        <h2 class="playground-eyebrow">Playground</h2>
-        <h1 class="playground-heading">Interactive Labs &amp; Experiments</h1>
-        <p class="playground-sub">Sandboxed interactive experiments — AI Tool Atlas, shader motion, and routing security inspector.</p>
-      </div>
-    </div>
-
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="playground-pills">
-          <button type="button" class="ppill active" data-filter="all">All</button>
-          <button type="button" class="ppill" data-filter="shaders">UI/Shaders</button>
-          <button type="button" class="ppill" data-filter="agents">Agents</button>
-          <button type="button" class="ppill" data-filter="security">Security</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="playground-grid row">
-      <!-- Card 1: AI Tool Atlas Preview (agents) -->
-      <div class="col-lg-4 col-md-6 mb-4" data-category="agents">
-        <div class="bento-card playground-card">
-          <div class="playground-card-header">
-            <span class="bento-badge">Agents</span>
-            <span class="bento-status st-active">Active</span>
-          </div>
-          <h3>AI Tool Atlas Preview</h3>
-          <p>Interactive AI directory and research index by the VOM &amp; ShadowCore Research Team. Open the live atlas build.</p>
-          <ul class="bento-tags"><li>n8n</li><li>AI</li><li>Research</li></ul>
-          <a href="./apps/ai-tool-atlas/index.html" class="bento-inspect playground-inspect" target="_blank" rel="noopener noreferrer">Open Atlas</a>
-        </div>
-      </div>
-
-      <!-- Card 2: Shader & Motion Lab (shaders) -->
-      <div class="col-lg-4 col-md-6 mb-4" data-category="shaders">
-        <div class="bento-card playground-card">
-          <div class="playground-card-header">
-            <span class="bento-badge">UI/Shaders</span>
-            <span class="bento-status st-active">Active</span>
-          </div>
-          <h3>Shader &amp; Motion Lab</h3>
-          <p>Dark-mode motion canvas with glow intensity and grid density toggles. Pure CSS/JS, no external bloat.</p>
-          <div class="shader-wrap">
-            <canvas id="playground-shader" class="shader-canvas"></canvas>
-          </div>
-          <div class="shader-controls">
-            <button type="button" class="shader-toggle" id="btn-glow">Glow 1x</button>
-            <button type="button" class="shader-toggle" id="btn-grid">Grid 1x</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 3: Workflow & Security Sandbox (security) -->
-      <div class="col-lg-4 col-md-6 mb-4" data-category="security">
-        <div class="bento-card playground-card">
-          <div class="playground-card-header">
-            <span class="bento-badge">Security</span>
-            <span class="bento-status st-active">Read-only</span>
-          </div>
-          <h3>Workflow &amp; Security Sandbox</h3>
-          <p>Compact read-only inspector: n8n routing sample and CSP header preview. No data leaves the page.</p>
-          <ul class="bento-tags"><li>n8n</li><li>CSP</li><li>Routing</li></ul>
-          <div class="sandbox-wrap">
-            <div class="sandbox-json" id="sandbox-panel" style="display:none;">{ "n8n": { "route": "/webhook/hermes-router", "status": "ok" }, "csp": { "frame-ancestors": "'self'", "object-src": "'none'" } }</div>
-            <button type="button" class="sandbox-toggle" id="btn-sandbox">Show Details</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 <footer class="ftco-footer ftco-section">
     <div class="container">
       <div class="row mb-5">
@@ -762,82 +688,5 @@
 <script src="js/scrollax.min.js"></script>
 <script src="js/main.js"></script>
 <script src="js/projects-bento.js"></script>
-<script>
-/* Mahin: Playground filter pills + interactive labs (self-contained) */
-(function(){
-  var pills = [].slice.call(document.querySelectorAll('.playground-pills .ppill'));
-  var cards = [].slice.call(document.querySelectorAll('.playground-grid > [data-category]'));
-  pills.forEach(function(pill){
-    pill.addEventListener('click', function(){
-      pills.forEach(function(p){ p.classList.remove('active'); });
-      pill.classList.add('active');
-      var cat = pill.getAttribute('data-filter');
-      cards.forEach(function(card){
-        var match = (cat === 'all') || (card.getAttribute('data-category') === cat);
-        if (match) {
-          card.classList.remove('hidden');
-          card.style.display = '';
-        } else {
-          card.classList.add('hidden');
-          card.style.display = 'none';
-        }
-      });
-    });
-  });
-
-  // Shader & Motion Lab canvas
-  var shader = document.getElementById('playground-shader');
-  if (shader && shader.getContext) {
-    var ctx = shader.getContext('2d');
-    var w, h, glow = 1, density = 1;
-    function resize(){
-      var parent = shader.parentElement;
-      shader.width = parent.clientWidth || 300;
-      shader.height = 150;
-      w = shader.width; h = shader.height;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-    var btnGlow = document.getElementById('btn-glow');
-    var btnGrid = document.getElementById('btn-grid');
-    if (btnGlow) btnGlow.addEventListener('click', function(){
-      glow = (glow === 1) ? 2 : 1;
-      btnGlow.textContent = 'Glow ' + glow + 'x';
-    });
-    if (btnGrid) btnGrid.addEventListener('click', function(){
-      density = (density === 1) ? 2 : 1;
-      btnGrid.textContent = 'Grid ' + density + 'x';
-    });
-    function draw(){
-      ctx.clearRect(0,0,w,h);
-      ctx.strokeStyle = 'rgba(245,166,35,' + (0.12*glow) + ')';
-      ctx.lineWidth = 1;
-      var gs = 20*density;
-      for (var x = 0; x <= w; x += gs) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
-      for (var y = 0; y <= h; y += gs) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
-      var t = Date.now()*0.001;
-      var dx = (Math.sin(t)*0.5+0.5)*w, dy = (Math.cos(t*0.7)*0.5+0.5)*h;
-      var grad = ctx.createRadialGradient(dx,dy,0,dx,dy,50*glow);
-      grad.addColorStop(0,'rgba(245,166,35,' + (0.30*glow) + ')');
-      grad.addColorStop(1,'rgba(245,166,35,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(dx,dy,50*glow,0,Math.PI*2); ctx.fill();
-      requestAnimationFrame(draw);
-    }
-    draw();
-  }
-
-  // Security sandbox toggle
-  var btnS = document.getElementById('btn-sandbox');
-  var panelS = document.getElementById('sandbox-panel');
-  if (btnS && panelS){
-    btnS.addEventListener('click', function(){
-      var show = panelS.style.display !== 'block';
-      panelS.style.display = show ? 'block' : 'none';
-      btnS.textContent = show ? 'Hide Details' : 'Show Details';
-    });
-  }
-})();
-</script>
 </body>
 </html>
