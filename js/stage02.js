@@ -216,6 +216,7 @@
 
   nicknameInput.addEventListener('input', () => {
     const val = nicknameInput.value.trim();
+    state.nickname = val;
     btnNext2.disabled = !val;
     previewName.textContent = val || '—';
     previewHonorific.textContent = state.honorific;
