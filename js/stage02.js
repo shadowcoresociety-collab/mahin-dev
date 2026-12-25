@@ -359,7 +359,6 @@
     state.currentQ = 0;
     genderMaleBtn.classList.remove('selected');
     genderFemaleBtn.classList.remove('selected');
-    btnNext1.disabled = true;
     nicknameInput.value = '';
     previewName.textContent = '—';
     previewHonorific.textContent = 'Mr.';
