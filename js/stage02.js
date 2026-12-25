@@ -144,6 +144,11 @@
   function playDark() { playSound(CFG.DARK_SOUND_URL); }
   function playResult() { playSound(CFG.RESULT_SOUND_URL); }
 
+  // Safe SFX stub — user will supply real audio files later
+  if (!window.ACTPlaygroundSFX) {
+    window.ACTPlaygroundSFX = { play: () => {} };
+  }
+
   muteBtn.addEventListener('click', () => {
     muted = !muted;
     muteBtn.textContent = muted ? '🔇 Unmute' : '🔊 Mute';

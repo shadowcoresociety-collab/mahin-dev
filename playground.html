@@ -195,7 +195,7 @@
                         <input type="text" id="pg2-nickname-input" maxlength="20" placeholder="Enter nickname..." autocomplete="off">
                       </div>
                       <div class="pg2-chip-row" id="pg2-chip-row"></div>
-                      <p class="pg2-nickname-preview" id="pg2-nickname-preview">Preview: <span class="pg2-preview-honorific">Mr.</span> <span id="pg2-preview-name">—</span></p>
+                      <p class="pg2-nickname-preview" id="pg2-nickname-preview">Preview: <span class="pg2-preview-honorific" id="pg2-preview-honorific">Mr.</span> <span id="pg2-preview-name">—</span></p>
                       <div class="pg2-step-nav pg2-nav-centered">
                         <button class="pg2-btn pg2-btn-primary pg2-btn-next" id="pg2-btn-next-2" type="button" disabled>Next →</button>
                       </div>
@@ -224,7 +224,7 @@
                         <svg class="pg2-score-svg" width="160" height="160">
                           <circle class="pg2-score-bg" cx="80" cy="80" r="70"></circle>
                           <circle class="pg2-score-fg" cx="80" cy="80" r="70"></circle>
-                          <text class="pg2-score-text" x="80" y="87">—</text>
+                          <text class="pg2-score-text" id="pg2-score-value" x="80" y="87">—</text>
                         </svg>
                         <span class="pg2-score-label" id="pg2-score-label">/ 10</span>
                       </div>
@@ -236,7 +236,7 @@
                         <div class="pg2-dossier-body" id="pg2-dossier-body"></div>
                       </div>
                       <div class="pg2-verdict">
-                        <span class="pg2-verdict-icon">—</span>
+                        <span class="pg2-verdict-icon" id="pg2-verdict-icon">—</span>
                         <span class="pg2-verdict-text" id="pg2-verdict-text">—</span>
                       </div>
                     </div>
