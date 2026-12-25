@@ -256,7 +256,7 @@
       btn.className = 'pg2-q-opt';
       btn.textContent = opt.label;
       btn.dataset.optId = opt.id;
-      btn.addEventListener('click', () => selectAnswer(idx, optId, opt.label));
+      btn.addEventListener('click', () => selectAnswer(idx, opt.id, opt.label));
       qOptions.appendChild(btn);
     });
     btnBack3.disabled = idx === 0;
