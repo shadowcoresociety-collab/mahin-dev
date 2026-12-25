@@ -177,7 +177,6 @@
     state.honorific = 'Mr.';
     genderMaleBtn.classList.add('selected');
     genderFemaleBtn.classList.remove('selected');
-    btnNext1.disabled = false;
     setScenery('gender');
     setHud('Gender selected — Mr.', 'status-idle');
     state.locked = true;
@@ -193,7 +192,6 @@
     state.honorific = 'Mrs.';
     genderFemaleBtn.classList.add('selected');
     genderMaleBtn.classList.remove('selected');
-    btnNext1.disabled = false;
     setScenery('gender');
     setHud('Gender selected — Mrs.', 'status-idle');
     state.locked = true;
