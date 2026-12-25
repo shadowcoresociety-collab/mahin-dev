@@ -75,6 +75,7 @@
   const genderMaleBtn = document.getElementById('pg2-gender-male');
   const genderFemaleBtn = document.getElementById('pg2-gender-female');
   const btnNext1 = document.getElementById('pg2-btn-next-1');
+  const muteBtn = document.getElementById('pg-mute-btn');
   const nicknameInput = document.getElementById('pg2-nickname-input');
   const btnSetNickname = document.getElementById('pg2-btn-set-nickname');
   const btnBack2 = document.getElementById('pg2-btn-back-2');
@@ -144,11 +145,11 @@
     muted = !muted;
     muteBtn.textContent = muted ? '🔇 Unmute' : '🔊 Mute';
   });
-  volumeSlider.addEventListener('input', (e) => {
+  if (volumeSlider) volumeSlider.addEventListener('input', (e) => {
     volume = parseFloat(e.target.value);
   });
-  testFairBtn.addEventListener('click', playFair);
-  testDarkBtn.addEventListener('click', playDark);
+  if (testFairBtn) testFairBtn.addEventListener('click', playFair);
+  if (testDarkBtn) testDarkBtn.addEventListener('click', playDark);
 
   // ── Stage 02: MCQ Logic ──
   function showStep(stepId) {
@@ -212,7 +213,7 @@
     previewHonorific.textContent = state.honorific;
   });
 
-  btnSetNickname.addEventListener('click', () => {
+  if (btnSetNickname) btnSetNickname.addEventListener('click', () => {
     const val = nicknameInput.value.trim();
     if (!val) return;
     state.nickname = val;
@@ -220,7 +221,7 @@
     btnNext2.disabled = false;
   });
 
-  btnBack2.addEventListener('click', () => {
+  if (btnBack2) btnBack2.addEventListener('click', () => {
     showStep('pg2-step-1');
   });
 
