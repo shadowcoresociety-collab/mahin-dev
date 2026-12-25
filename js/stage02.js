@@ -173,34 +173,22 @@
 
   // Gender selection — auto-advance, NO Next button
   genderMaleBtn.addEventListener('click', () => {
-    if (state.locked) return;
     state.gender = 'male';
     state.honorific = 'Mr.';
     genderMaleBtn.classList.add('selected');
     genderFemaleBtn.classList.remove('selected');
     setScenery('gender');
     setHud('Gender selected — Mr.', 'status-idle');
-    state.locked = true;
-    setTimeout(() => {
-      state.locked = false;
-      setHud('Gender locked — ' + state.honorific, 'status-idle');
-      showStep('pg2-step-2');
-    }, CFG.AUTO_ADVANCE_MS);
+    showStep('pg2-step-2');
   });
   genderFemaleBtn.addEventListener('click', () => {
-    if (state.locked) return;
     state.gender = 'female';
     state.honorific = 'Mrs.';
     genderFemaleBtn.classList.add('selected');
     genderMaleBtn.classList.remove('selected');
     setScenery('gender');
     setHud('Gender selected — Mrs.', 'status-idle');
-    state.locked = true;
-    setTimeout(() => {
-      state.locked = false;
-      setHud('Gender locked — ' + state.honorific, 'status-idle');
-      showStep('pg2-step-2');
-    }, CFG.AUTO_ADVANCE_MS);
+    showStep('pg2-step-2');
   });
 
   // Nickname input
@@ -266,8 +254,6 @@
   }
 
   function selectAnswer(qIdx, optId, optLabel) {
-    if (state.locked) return;
-    state.locked = true;
     state.answers.push({ q: state.questions[qIdx].text, a: optLabel });
     const btns = qOptions.querySelectorAll('.pg2-q-opt');
     btns.forEach(b => b.classList.remove('selected'));
@@ -283,7 +269,6 @@
     window.ACTPlaygroundSFX.play(qIdx === 2 ? 'RESULT' : 'FAIR');
 
     setTimeout(() => {
-      state.locked = false;
       state.currentQ = qIdx + 1;
       if (qIdx + 1 < state.questions.length) {
         loadQuestion(qIdx + 1);
@@ -294,7 +279,6 @@
   }
 
   btnBack3.addEventListener('click', () => {
-    if (state.locked) return;
     state.answers.pop();
     state.currentQ--;
     loadQuestion(state.currentQ);
