@@ -1,4 +1,4 @@
-/* ── Mahin: Stage 02 — Psychology & State Lab │ Interactive MCQ dossier ── */
+/* ── Stage 02 — Psychology &amp; State Lab │ Interactive MCQ dossier ── */
 (function () {
   'use strict';
 
@@ -50,6 +50,7 @@
         ],
       },
     ],
+    answers: [],
   };
 
   // ── Scenery map ──
