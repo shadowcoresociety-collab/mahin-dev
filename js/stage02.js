@@ -76,6 +76,9 @@
   const genderFemaleBtn = document.getElementById('pg2-gender-female');
   const btnNext1 = document.getElementById('pg2-btn-next-1');
   const muteBtn = document.getElementById('pg-mute-btn');
+  const volumeSlider = document.getElementById('volume-slider');
+  const testFairBtn = document.getElementById('test-fair-btn');
+  const testDarkBtn = document.getElementById('test-dark-btn');
   const nicknameInput = document.getElementById('pg2-nickname-input');
   const btnSetNickname = document.getElementById('pg2-btn-set-nickname');
   const btnBack2 = document.getElementById('pg2-btn-back-2');
