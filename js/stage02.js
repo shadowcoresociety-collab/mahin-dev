@@ -7,6 +7,7 @@
     FAIR_SOUND_URL: './assets/sfx/fair-tone.mp3',
     DARK_SOUND_URL: './assets/sfx/dark-tone.mp3',
     RESULT_SOUND_URL: './assets/sfx/result-tone.mp3',
+    AUTO_ADVANCE_MS: 350,
   };
 
   // ── State ──
@@ -16,6 +17,7 @@
     honorific: '',
     answers: [],
     currentQ: 0,
+    locked: false,
     questions: [
       {
         id: 'q1',
@@ -48,7 +50,6 @@
         ],
       },
     ],
-    answers: [],
   };
 
   // ── Scenery map ──
@@ -140,7 +141,7 @@
 
   muteBtn.addEventListener('click', () => {
     muted = !muted;
-    muteBtn.textContent = muted ? '\ud83d\udd07 Unmute' : '\ud83d\udd09 Mute';
+    muteBtn.textContent = muted ? '🔇 Unmute' : '🔊 Mute';
   });
   volumeSlider.addEventListener('input', (e) => {
     volume = parseFloat(e.target.value);
@@ -169,8 +170,9 @@
     fg.className = 'pg2-scenery-fg scenery-' + s.fg;
   }
 
-  // Gender selection
+  // Gender selection — auto-advance, NO Next button
   genderMaleBtn.addEventListener('click', () => {
+    if (state.locked) return;
     state.gender = 'male';
     state.honorific = 'Mr.';
     genderMaleBtn.classList.add('selected');
@@ -178,8 +180,15 @@
     btnNext1.disabled = false;
     setScenery('gender');
     setHud('Gender selected — Mr.', 'status-idle');
+    state.locked = true;
+    setTimeout(() => {
+      state.locked = false;
+      setHud('Gender locked — ' + state.honorific, 'status-idle');
+      showStep('pg2-step-2');
+    }, CFG.AUTO_ADVANCE_MS);
   });
   genderFemaleBtn.addEventListener('click', () => {
+    if (state.locked) return;
     state.gender = 'female';
     state.honorific = 'Mrs.';
     genderFemaleBtn.classList.add('selected');
@@ -187,12 +196,12 @@
     btnNext1.disabled = false;
     setScenery('gender');
     setHud('Gender selected — Mrs.', 'status-idle');
-  });
-  btnNext1.addEventListener('click', () => {
-    if (!state.gender) return;
-    setHud('Gender locked — ' + state.honorific, 'status-idle');
-    showStep('pg2-step-2');
-    setScenery('gender');
+    state.locked = true;
+    setTimeout(() => {
+      state.locked = false;
+      setHud('Gender locked — ' + state.honorific, 'status-idle');
+      showStep('pg2-step-2');
+    }, CFG.AUTO_ADVANCE_MS);
   });
 
   // Nickname input
@@ -258,6 +267,8 @@
   }
 
   function selectAnswer(qIdx, optId, optLabel) {
+    if (state.locked) return;
+    state.locked = true;
     state.answers.push({ q: state.questions[qIdx].text, a: optLabel });
     const btns = qOptions.querySelectorAll('.pg2-q-opt');
     btns.forEach(b => b.classList.remove('selected'));
@@ -273,16 +284,18 @@
     window.ACTPlaygroundSFX.play(qIdx === 2 ? 'RESULT' : 'FAIR');
 
     setTimeout(() => {
+      state.locked = false;
       state.currentQ = qIdx + 1;
       if (qIdx + 1 < state.questions.length) {
         loadQuestion(qIdx + 1);
       } else {
         showResult();
       }
-    }, 600);
+    }, CFG.AUTO_ADVANCE_MS);
   }
 
   btnBack3.addEventListener('click', () => {
+    if (state.locked) return;
     state.answers.pop();
     state.currentQ--;
     loadQuestion(state.currentQ);
@@ -314,10 +327,10 @@
     }, 60);
 
     const verdictMap = [
-      { range: [0, 3], icon: '\ud83d\uddf3', text: 'Unstable — proceed with caution.' },
-      { range: [4, 6], icon: '\ud83e\udd90', text: 'Within normal parameters.' },
-      { range: [7, 8], icon: '\ud83e\udd91', text: 'Stable subject.' },
-      { range: [9, 10], icon: '\u2728', text: 'Exceptional profile.' },
+      { range: [0, 3], icon: '🌀', text: 'Unstable — proceed with caution.' },
+      { range: [4, 6], icon: '🧠', text: 'Within normal parameters.' },
+      { range: [7, 8], icon: '🎯', text: 'Stable subject.' },
+      { range: [9, 10], icon: '✨', text: 'Exceptional profile.' },
     ];
     const verdict = verdictMap.find(v => score >= v.range[0] && score <= v.range[1]) || verdictMap[verdictMap.length - 1];
     verdictIcon.textContent = verdict.icon;
@@ -336,7 +349,7 @@
   }
 
   function escapeHtml(t) {
-    return t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    return t.replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   }
 
   btnRestart.addEventListener('click', () => {
@@ -366,7 +379,7 @@
     const text = 'Psychology & State Lab Dossier\n' +
       'Subject: ' + state.honorific + ' ' + state.nickname + '\n' +
       'Score: ' + document.getElementById('pg2-score-value').textContent + '/10\n' +
-      state.answers.map((a, i) => 'Q' + (i + 1) + ': ' + a.q + ' \u2192 ' + a.a).join('\n');
+      state.answers.map((a, i) => 'Q' + (i + 1) + ': ' + a.q + ' \\u2192 ' + a.a).join('\n');
     navigator.clipboard.writeText(text).then(() => {
       btnCopy.textContent = 'Copied!';
       setTimeout(() => btnCopy.textContent = 'Copy Dossier', 1500);

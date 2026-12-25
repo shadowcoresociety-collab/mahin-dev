@@ -1016,3 +1016,14 @@
     font-size: 14px;
   }
 }
+
+/* ── Stage 02 specific overrides ── */
+.pg2-nav-centered {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.pg2-nav-back-only {
+  display: flex;
+  justify-content: flex-start;
+}
