@@ -342,7 +342,7 @@
   }
 
   function escapeHtml(t) {
-    return t.replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    return t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   }
 
   btnRestart.addEventListener('click', () => {
@@ -376,6 +376,155 @@
       btnCopy.textContent = 'Copied!';
       setTimeout(() => btnCopy.textContent = 'Copy Dossier', 1500);
     });
+  });
+
+  // ── Stage 01: Upload Zone ──
+  const uploadZone = document.getElementById('pg-upload-zone');
+  const fileInput = document.getElementById('pg-file-input');
+  const dropOverlay = document.getElementById('pg-drop-overlay');
+  const previewCanvas = document.getElementById('pg-preview-canvas');
+  const pixelReadout = document.getElementById('pg-pixel-readout');
+  const bucketResult = document.getElementById('pg-bucket-value');
+  const resetBtn = document.getElementById('pg-reset-btn');
+  const classifier = document.getElementById('pg-classifier');
+  const pgHudStatus = document.getElementById('pg-hud-status');
+
+  function processImageFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = previewCanvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = Math.min(img.width, 400);
+        canvas.height = Math.max(1, Math.round(img.height * (canvas.width / img.width)));
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // Compute average luminance
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+        let sum = 0, count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] > 0) {
+            sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+            count++;
+          }
+        }
+        const lum = count > 0 ? Math.round(sum / count) : 0;
+        if (pixelReadout) pixelReadout.textContent = 'Luminance: ' + lum;
+        if (bucketResult) {
+          bucketResult.textContent = lum < 128 ? 'Dark' : 'Fair';
+          bucketResult.className = 'pg-bucket-value bucket-' + (lum < 128 ? 'dark' : 'fair');
+        }
+        if (classifier) classifier.style.display = 'block';
+        if (pgHudStatus) pgHudStatus.textContent = 'Image loaded — Luminance: ' + lum;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  if (uploadZone) {
+    uploadZone.addEventListener('click', () => {
+      if (fileInput) fileInput.click();
+    });
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) processImageFile(e.target.files[0]);
+    });
+  }
+
+  // Drag and drop
+  if (uploadZone) {
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = '#f5a623';
+    });
+    uploadZone.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = '';
+    });
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = '';
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0])
+        processImageFile(e.dataTransfer.files[0]);
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (previewCanvas) {
+        const ctx = previewCanvas.getContext('2d');
+        ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      }
+      if (pixelReadout) pixelReadout.textContent = 'Luminance: —';
+      if (bucketResult) {
+        bucketResult.textContent = '—';
+        bucketResult.className = 'pg-bucket-value bucket-neutral';
+      }
+      if (classifier) classifier.style.display = 'none';
+      if (pgHudStatus) pgHudStatus.textContent = 'Ready · Drop an image';
+      if (fileInput) fileInput.value = '';
+    });
+  }
+
+  // ── All Expand / Exit Fullscreen Buttons (fs-01..fs-06) ──
+  function toggleFullscreen(btnId, frameId) {
+    const btn = document.getElementById(btnId);
+    const frame = document.getElementById(frameId);
+    if (!btn || !frame) return;
+    const isExpanded = frame.classList.contains('is-expanded') || document.fullscreenElement === frame;
+
+    if (isExpanded) {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      frame.classList.remove('is-expanded');
+      btn.textContent = 'Expand';
+    } else {
+      if (frame.requestFullscreen) {
+        frame.requestFullscreen().then(() => {
+          frame.classList.add('is-expanded');
+          btn.textContent = 'Exit Fullscreen';
+        }).catch(() => {
+          frame.classList.add('is-expanded');
+          btn.textContent = 'Exit Fullscreen';
+        });
+      } else {
+        frame.classList.add('is-expanded');
+        btn.textContent = 'Exit Fullscreen';
+      }
+    }
+  }
+
+  for (let i = 1; i <= 6; i++) {
+    const btnId = 'fs-0' + i;
+    const frameId = 'frame-0' + i;
+    const btn = document.getElementById(btnId);
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleFullscreen(btnId, frameId);
+      });
+    }
+  }
+
+  // Esc key exits fullscreen via fullscreenchange event
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      for (let i = 1; i <= 6; i++) {
+        const btn = document.getElementById('fs-0' + i);
+        const frame = document.getElementById('frame-0' + i);
+        if (frame) frame.classList.remove('is-expanded');
+        if (btn) btn.textContent = 'Expand';
+      }
+    }
   });
 
   // Initialize
