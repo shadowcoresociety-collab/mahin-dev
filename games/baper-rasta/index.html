@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>বাপের রাস্তা · Baper Rasta</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --card: rgba(18, 22, 30, 0.92);
+      --accent: #ffcc00;
+      --red: #ff3b3b;
+      --pink: #ff4fa3;
+      --green: #00d084;
+      --text: #f7f8fa;
+      --muted: #a6b0c3;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #speedLines { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; background: radial-gradient(circle at center, transparent 48%, rgba(255,255,255,0.16) 100%); mix-blend-mode: screen; }
+    #dangerVignette { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s; background: radial-gradient(circle at center, transparent 52%, rgba(255, 30, 30, 0.55) 100%); }
+    #blackoutOverlay { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s; background: rgba(4, 6, 12, 0.55); }
+
+    /* HUD */
+    #hud { position: fixed; inset: 0; pointer-events: none; display: none; flex-direction: column; justify-content: space-between; padding: 12px; z-index: 10; }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .hud-box { background: rgba(12, 15, 22, 0.82); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 8px 12px; backdrop-filter: blur(6px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+    .loss-val { font-size: 22px; font-weight: 900; color: var(--accent); letter-spacing: 0.3px; }
+    .sub-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .bar-wrap { width: 150px; height: 10px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; width: 100%; transition: width 0.1s; }
+    #battFill { background: linear-gradient(90deg, #ff3b3b, #ffcc00, #00d084); }
+    #heatFill { background: linear-gradient(90deg, #ff9900, #ff2a55); width: 0%; }
+    .hud-center-top { text-align: center; }
+    #zoneBadge { display: inline-block; background: rgba(0,0,0,0.75); border: 1px solid var(--accent); color: var(--accent); padding: 5px 14px; border-radius: 99px; font-weight: 800; font-size: 13px; }
+    #comboBadge { margin-top: 6px; font-weight: 900; font-size: 16px; color: #ff5a36; text-shadow: 0 2px 10px rgba(0,0,0,0.9); min-height: 22px; }
+    #missionLine { font-size: 12px; color: #d6e4ff; margin-top: 2px; }
+
+    .hud-actions { pointer-events: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .btn-sm { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-sm:hover { background: rgba(255,255,255,0.22); }
+
+    #toastFeed { position: fixed; top: 96px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 15; }
+    .toast { background: rgba(15, 18, 26, 0.9); border-left: 4px solid var(--accent); padding: 6px 14px; border-radius: 8px; font-weight: 800; font-size: 14px; animation: popFade 1.5s forwards; box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+    @keyframes popFade { 0% { opacity: 0; transform: translateY(8px) scale(0.95); } 15% { opacity: 1; transform: translateY(0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+
+    /* Touch & Bottom Action Bar */
+    .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; }
+    .touch-cluster { pointer-events: auto; display: flex; gap: 8px; }
+    .t-btn { width: 58px; height: 58px; border-radius: 14px; background: rgba(18, 22, 32, 0.78); border: 2px solid rgba(255,255,255,0.22); color: #fff; font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
+    .t-btn:active { transform: scale(0.93); background: rgba(255, 204, 0, 0.35); border-color: var(--accent); }
+    .t-btn.bomb { border-color: var(--pink); color: #ffd4eb; font-size: 12px; width: 70px; }
+    .t-btn.boost { border-color: #35d0ff; color: #ccf4ff; font-size: 12px; width: 70px; }
+
+    /* Overlays / Menus */
+    .modal-screen { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; background: radial-gradient(circle at top, rgba(255,204,0,0.16), rgba(9,11,16,0.92)); backdrop-filter: blur(8px); overflow-y: auto; }
+    .panel { width: 100%; max-width: 780px; background: var(--card); border: 1px solid rgba(255,255,255,0.14); border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.7); }
+    .title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .logo-title { font-size: 36px; font-weight: 900; color: var(--accent); line-height: 1.05; text-shadow: 0 4px 18px rgba(255,204,0,0.25); }
+    .tagline { color: #d9e0ee; font-size: 14px; margin-top: 4px; }
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 16px 0; }
+    .guide-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px; font-size: 12px; line-height: 1.4; }
+    .guide-card b { display: block; color: var(--accent); margin-bottom: 3px; font-size: 13px; }
+    .menu-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+    .btn-primary { background: linear-gradient(135deg, #ffcc00, #ff8800); color: #111; border: none; border-radius: 12px; padding: 13px 26px; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 8px 24px rgba(255,170,0,0.35); }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-sec { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    select.mode-sel { background: #1a202c; color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 10px 12px; font-weight: 700; }
+
+    /* Garage & Tasks */
+    .sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+    .item-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+
+    /* Dainik Janjot Newspaper End Screen */
+    .newspaper { background: #f4eedc; color: #1b1915; border-radius: 6px; padding: 18px; border: 3px solid #2b2720; box-shadow: 0 18px 50px rgba(0,0,0,0.75); max-width: 680px; width: 100%; font-family: Georgia, 'Times New Roman', serif; }
+    .np-header { border-bottom: 4px double #1b1915; padding-bottom: 6px; text-align: center; }
+    .np-title { font-size: 30px; font-weight: 900; letter-spacing: 1px; }
+    .np-meta { display: flex; justify-content: space-between; font-size: 11px; border-bottom: 1px solid #444; padding: 4px 0; margin-bottom: 10px; font-family: sans-serif; }
+    .np-headline { font-size: 24px; font-weight: 900; line-height: 1.15; margin: 6px 0 10px; color: #9c1111; }
+    .np-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; align-items: start; }
+    .np-photo { width: 100%; border: 2px solid #2b2720; border-radius: 3px; background: #222; aspect-ratio: 16/10; object-fit: cover; }
+    .np-stats { font-family: sans-serif; font-size: 13px; background: rgba(0,0,0,0.06); padding: 10px; border-radius: 6px; }
+    .np-stats div { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed rgba(0,0,0,0.2); }
+    @media (max-width: 600px) { .np-body { grid-template-columns: 1fr; } .logo-title { font-size: 28px; } }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <div id="blackoutOverlay"></div>
+  <div id="speedLines"></div>
+  <div id="dangerVignette"></div>
+  <div id="toastFeed"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-box">
+        <div class="sub-label" data-i18n="lossLabel">জাতীয় ক্ষতি / National Loss</div>
+        <div class="loss-val" id="lossVal">৳০</div>
+        <div style="display:flex; gap:12px; margin-top:4px; font-size:12px;">
+          <span><b data-i18n="fareLabel">ভাড়া</b>: <span id="fareVal" style="color:#00d084;font-weight:800;">৳0</span></span>
+          <span><b data-i18n="speedLabel">গতি</b>: <span id="speedVal">0</span> km/h</span>
+        </div>
+      </div>
+
+      <div class="hud-center-top">
+        <div id="zoneBadge">শাহবাগ · Shahbag</div>
+        <div id="comboBadge"></div>
+        <div id="missionLine"></div>
+      </div>
+
+      <div class="hud-box">
+        <div class="sub-label" data-i18n="battLabel">ব্যাটারি / Battery</div>
+        <div class="bar-wrap"><div class="bar-fill" id="battFill"></div></div>
+        <div class="sub-label" style="margin-top:6px;" data-i18n="heatLabel">পাবলিক রাগ / Crowd Rage</div>
+        <div class="bar-wrap"><div class="bar-fill" id="heatFill"></div></div>
+        <div class="hud-actions" style="margin-top:8px;">
+          <button class="btn-sm" id="btnRadio">📻 Radio 1</button>
+          <button class="btn-sm" id="btnLangHud">EN/বাং</button>
+          <button class="btn-sm" id="btnQuit">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="touch-cluster">
+        <button class="t-btn" id="tLeft">◀</button>
+        <button class="t-btn" id="tRight">▶</button>
+      </div>
+      <div class="touch-cluster">
+        <button class="t-btn bomb" id="tBomb">🔊 BOMB<br>(B)</button>
+        <button class="t-btn" id="tHorn">📢</button>
+        <button class="t-btn boost" id="tBoost">⚡ BOOST<br>(Space)</button>
+        <button class="t-btn" id="tDown">▼</button>
+        <button class="t-btn" id="tUp">▲</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <div class="modal-screen" id="menuScreen">
+    <div class="panel">
+      <div class="title-row">
+        <div>
+          <div class="logo-title">বাপের রাস্তা · BAPER RASTA</div>
+          <div class="tagline" data-i18n="tagline">রাস্তা কি আপনার বাপের? আপনার সন্তানকে টেসলা দিন: নো লাইসেন্স, নো ব্রেক।</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span style="background:rgba(0,208,132,0.16); border:1px solid #00d084; padding:6px 10px; border-radius:10px; font-weight:800; color:#00d084;">🏦 <span id="bankDisplay">৳0</span></span>
+          <button class="btn-sec" id="btnLangMenu">English / বাংলা</button>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-card"><b data-i18n="g1t">💥 ধাক্কা দেন</b><span data-i18n="g1d">গাড়ি, বাইক, ভ্যান, দোকান: যত ভাঙবেন, তত জাতীয় ক্ষতি! রং সাইডে ২x!</span></div>
+        <div class="guide-card"><b data-i18n="g2t">🚌 বাস-ট্রাক সাবধান</b><span data-i18n="g2d">নিচে লাল আলো মানেই বিপদ! ছুঁলেই আকাশে উড়ে খেলা শেষ।</span></div>
+        <div class="guide-card"><b data-i18n="g3t">⚡ চার্জ ও চা-পানি</b><span data-i18n="g3d">হলুদ দাগে মেইন লাইন থেকে চার্জ! গোলাপি দাগে মামাকে চা-পানি দিলে মামলা ক্লোজ।</span></div>
+        <div class="guide-card"><b data-i18n="g4t">🏃 পাবলিক দৌড়াবে</b><span data-i18n="g4d">ধাক্কা মারলে পাবলিক পিছু নেবে। ধরতে পারলে গণধোলাই! তার আগেই পালান।</span></div>
+      </div>
+
+      <div class="menu-controls">
+        <button class="btn-primary" id="btnStart">🛺 রাস্তায় নামেন / HIT THE ROAD</button>
+        <select class="mode-sel" id="modeSelect">
+          <option value="free">চিরায়ত ঢাকা · Free Chaos</option>
+          <option value="rush">ঢাকা রাশ · High Traffic Rush</option>
+          <option value="wanted">মোস্ট ওয়ান্টেড · Instant Rage</option>
+        </select>
+        <button class="btn-sec" id="btnGarage">🔧 গ্যারেজ / Garage</button>
+        <button class="btn-sec" id="btnTasks">📋 আজকের কাজ / Tasks</button>
+      </div>
+      <div style="margin-top:12px; font-size:12px; color:var(--muted);">
+        Controls: <b>WASD / Arrows</b> Drive · <b>Space</b> Boost / Shake Sergeant · <b>H</b> Horn · <b>B</b> Sound Bomb · <b>R</b> Radio
+      </div>
+    </div>
+  </div>
+
+  <!-- GARAGE MODAL -->
+  <div class="modal-screen" id="garageScreen" style="display:none;">
+    <div class="panel">
+      <div class="title-row">
+        <h2 style="margin:0; color:var(--accent);">🔧 অটো গ্যারেজ · Bangla Tesla Garage</h2>
+        <div>🏦 <b id="garageBank" style="color:#00d084;">৳0</b> <button class="btn-sec" id="btnCloseGarage">Back</button></div>
+      </div>
+      <div class="sub-grid" id="garageList"></div>
+    </div>
+  </div>
+
+  <!-- DAILY TASKS MODAL -->
+  <div class="modal-screen" id="tasksScreen" style="display:none;">
+    <div class="panel">
+      <div class="title-row">
+        <h2 style="margin:0; color:var(--accent);">📋 আজকের কাজ · Daily Tasks</h2>
+        <button class="btn-sec" id="btnCloseTasks">Back</button>
+      </div>
+      <div class="sub-grid" id="tasksList"></div>
+    </div>
+  </div>
+
+  <!-- GAME OVER NEWSPAPER -->
+  <div class="modal-screen" id="endScreen" style="display:none;">
+    <div class="newspaper">
+      <div class="np-header">
+        <div class="np-title">দৈনিক যানজট · DAILY TRAFFIC JAM</div>
+      </div>
+      <div class="np-meta">
+        <span>ঢাকা সংস্করণ · DHAKA EDITION</span>
+        <span id="npDate"></span>
+        <span>মূল্য: ৫ টাকা</span>
+      </div>
+      <div class="np-headline" id="npHeadline">বেপরোয়া 'বাংলার টেসলা'র তাণ্ডবে নগরী অচল!</div>
+      <div class="np-body">
+        <div>
+          <img id="npPhoto" class="np-photo" alt="Crash Snapshot" />
+          <p id="npStory" style="font-size:13px; line-height:1.45; margin-top:8px;"></p>
+        </div>
+        <div>
+          <div class="np-stats">
+            <div><span>জাতীয় ক্ষতি / Loss</span><b id="npLoss">৳0</b></div>
+            <div><span>অর্জিত ভাড়া / Fare</span><b id="npFare">৳0</b></div>
+            <div><span>গাড়ি-দোকান ধ্বংস</span><b id="npHits">0</b></div>
+            <div><span>দূরত্ব / Distance</span><b id="npDist">0 m</b></div>
+            <div><span>উপাধি / Title</span><b id="npRank">রাস্তার রাজা</b></div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn-primary" id="btnReplay" style="flex:1; padding:10px;">আবার নামেন / Replay</button>
+            <button class="btn-sec" id="btnToMenu" style="color:#111; border-color:#444;">Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+  (() => {
+    // ==========================================================
+    // I18N & PERSISTENT SAVE
+    // ==========================================================
+    let lang = localStorage.getItem('br_lang') || 'bn';
+    const save = JSON.parse(localStorage.getItem('br_save') || 'null') || {
+      bank: 600,
+      bestLoss: 0,
+      upgrades: { tiger: false, goat: false, nitro: false, battery: false },
+      tasks: { hits: 0, distance: 0, fares: 0 }
+    };
+    function persist() { localStorage.setItem('br_save', JSON.stringify(save)); }
+
+    const I18N = {
+      bn: {
+        lossLabel: 'জাতীয় ক্ষতি / National Loss', fareLabel: 'ভাড়া', speedLabel: 'গতি',
+        battLabel: 'ব্যাটারি', heatLabel: 'পাবলিক রাগ',
+        tagline: 'রাস্তা কি আপনার বাপের? আপনার সন্তানকে টেসলা দিন: নো লাইসেন্স, নো ব্রেক।',
+        g1t: '💥 ধাক্কা দেন', g1d: 'গাড়ি, বাইক, ভ্যান, দোকান: যত ভাঙবেন, তত জাতীয় ক্ষতি! রং সাইডে ২x!',
+        g2t: '🚌 বাস-ট্রাক সাবধান', g2d: 'নিচে লাল আলো মানেই বিপদ! ছুঁলেই আকাশে উড়ে খেলা শেষ।',
+        g3t: '⚡ চার্জ ও চা-পানি', g3d: 'হলুদ দাগে মেইন লাইন থেকে চার্জ! গোলাপি দাগে মামাকে চা-পানি দিলে মামলা ক্লোজ।',
+        g4t: '🏃 পাবলিক দৌড়াবে', g4d: 'ধাক্কা মারলে পাবলিক পিছু নেবে। ধরতে পারলে গণধোলাই! তার আগেই পালান।'
+      },
+      en: {
+        lossLabel: 'National Loss', fareLabel: 'Fare', speedLabel: 'Speed',
+        battLabel: 'Battery', heatLabel: 'Crowd Rage',
+        tagline: 'Is this your father\'s road? Give your kid a Bangla Tesla: no license, no brakes.',
+        g1t: '💥 Ram Everything', g1d: 'Cars, bikes, fruit vans, shops: smash them all to raise National Loss! 2x Wrong Side!',
+        g2t: '🚌 Beware Buses & Trucks', g2d: 'Red glow underneath means instant danger! One touch sends you flying.',
+        g3t: '⚡ Power Theft & Tea Money', g3d: 'Yellow zone steals power from poles! Pink booth pays Traffic Mama to close cases.',
+        g4t: '🏃 Outrun the Crowd', g4d: 'Crashes trigger angry mobs! Outrun them or get your auto dismantled.'
+      }
+    };
+    function applyLang() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[lang][k]) el.textContent = I18N[lang][k];
+      });
+      localStorage.setItem('br_lang', lang);
+    }
+    applyLang();
+
+    // ==========================================================
+    // WEB AUDIO ENGINE (RADIO MUSIC, MOTOR, HORN, SOUND BOMB, SFX)
+    // ==========================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.radioMode = 1; // 1: Dhaka Phonk Folk, 2: Jam Synthwave, 0: Off
+        this.step = 0;
+        this.nextNoteTime = 0;
+        this.motorOsc = null;
+        this.motorGain = null;
+        this.muted = false;
+      }
+      init() {
+        if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC();
+        // Motor hum
+        this.motorOsc = this.ctx.createOscillator();
+        this.motorGain = this.ctx.createGain();
+        this.motorOsc.type = 'sawtooth';
+        this.motorOsc.frequency.value = 55;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 260;
+        this.motorGain.gain.value = 0.0;
+        this.motorOsc.connect(filter);
+        filter.connect(this.motorGain);
+        this.motorGain.connect(this.ctx.destination);
+        this.motorOsc.start();
+        this.nextNoteTime = this.ctx.currentTime + 0.05;
+      }
+      setMotor(speedRatio, active) {
+        if (!this.ctx || !this.motorOsc) return;
+        const t = this.ctx.currentTime;
+        this.motorOsc.frequency.setTargetAtTime(52 + speedRatio * 135, t, 0.05);
+        this.motorGain.gain.setTargetAtTime(active ? (0.025 + speedRatio * 0.045) : 0, t, 0.08);
+      }
+      updateMusic(playing) {
+        if (!this.ctx || !playing || this.radioMode === 0) return;
+        const tempo = this.radioMode === 1 ? 132 : 118;
+        const stepDur = 60 / tempo / 4;
+        while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
+          this.playBeatStep(this.step, this.nextNoteTime);
+          this.nextNoteTime += stepDur;
+          this.step = (this.step + 1) % 16;
+        }
+      }
+      playBeatStep(s, t) {
+        const c = this.ctx;
+        // Kick / Dholak thumb
+        if (s === 0 || s === 6 || s === 8 || s === 14) {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(145, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.11);
+          g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.14);
+        }
+        // Snare / Dholak slap
+        if (s === 4 || s === 12) {
+          this.noiseBurst(t, 0.07, 0.07, 1400);
+        }
+        // Hihat
+        if (s % 2 === 1) {
+          this.noiseBurst(t, 0.025, 0.022, 6000);
+        }
+        // Melody
+        const scale1 = [261.6, 293.7, 329.6, 392.0, 440.0, 523.2];
+        const pat1 = [0, -1, 2, 3, -1, 4, 3, 2, 0, -1, 3, 4, 5, -1, 4, 2];
+        const pat2 = [0, 0, 3, -1, 2, 2, 4, -1, 1, 1, 3, -1, 5, 4, 3, 2];
+        const idx = (this.radioMode === 1 ? pat1 : pat2)[s];
+        if (idx >= 0) {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = this.radioMode === 1 ? 'triangle' : 'square';
+          o.frequency.setValueAtTime(scale1[idx] * (this.radioMode === 2 ? 0.75 : 1), t);
+          g.gain.setValueAtTime(0.045, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.15);
+        }
+      }
+      noiseBurst(t, dur, vol, freq) {
+        const c = this.ctx;
+        const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource(); src.buffer = buf;
+        const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = freq;
+        const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.connect(f); f.connect(g); g.connect(c.destination); src.start(t);
+      }
+      playHorn() {
+        this.init();
+        const t = this.ctx.currentTime;
+        [440, 554].forEach((fr, i) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(fr, t + i * 0.08);
+          g.gain.setValueAtTime(0.09, t + i * 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          o.connect(g); g.connect(this.ctx.destination); o.start(t + i * 0.08); o.stop(t + 0.3);
+        });
+      }
+      playSoundBomb() {
+        this.init();
+        const t = this.ctx.currentTime;
+        // Meme airhorn + bass drop
+        [370, 554, 740].forEach(fr => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(fr, t);
+          o.frequency.linearRampToValueAtTime(fr * 0.94, t + 0.35);
+          g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+          o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.4);
+        });
+        const lines = [
+          'Rasta ki tor baper?!',
+          'Side den ostaad, brake nai!',
+          'Sunday Monday Close!',
+          'Bangla Tesla coming through!',
+          'Mama jaben?'
+        ];
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(lines[Math.floor(Math.random() * lines.length)]);
+            u.rate = 1.25; u.pitch = 1.15;
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+      }
+      playCrash(heavy = false) {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        this.noiseBurst(t, heavy ? 0.55 : 0.25, heavy ? 0.28 : 0.16, 300);
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(heavy ? 180 : 260, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.25);
+        g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.3);
+      }
+      playZap() {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(120 + Math.random() * 140, t);
+        g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.09);
+      }
+      playCoin() {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        [660, 990].forEach((f, i) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, t + i * 0.06);
+          g.gain.setValueAtTime(0.08, t + i * 0.06); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.14);
+          o.connect(g); g.connect(this.ctx.destination); o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.15);
+        });
+      }
+      playWhistle() {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(2400, t); o.frequency.linearRampToValueAtTime(2900, t + 0.1);
+        g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.2);
+      }
+    }
+    const sfx = new SoundEngine();
+
+    // ==========================================================
+    // THREE.JS SCENE SETUP
+    // ==========================================================
+    const canvas = document.getElementById('gameCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x8ecae6);
+    scene.fog = new THREE.Fog(0x8ecae6, 45, 190);
+
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 260);
+    camera.position.set(0, 6.5, 11);
+
+    const hemiLight = new THREE.HemisphereLight(0xfff4d6, 0x3a404d, 0.9);
+    scene.add(hemiLight);
+    const sunLight = new THREE.DirectionalLight(0xfff3d1, 1.05);
+    sunLight.position.set(30, 50, 25);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    scene.add(sunLight);
+    scene.add(sunLight.target);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ==========================================================
+    // DHAKA DISTRICTS CONFIG
+    // ==========================================================
+    const ZONES = [
+      { name: 'শাহবাগ · Shahbag', sky: 0x8ecae6, metro: false, flicker: false, desc: 'Raju Sculpture & Busy Intersection' },
+      { name: 'গুলিস্তান · Gulistan', sky: 0xffd194, metro: false, flicker: false, desc: 'Hawkers, Buses & Pure Chaos' },
+      { name: 'মিরপুর ১০ মেট্রো · Mirpur 10', sky: 0x9ab8d3, metro: true, flicker: false, desc: 'Under the MRT-6 Viaduct' },
+      { name: 'মোহাম্মদপুর · Mohammadpur', sky: 0x4b4e6d, metro: false, flicker: true, desc: 'Watch out for Fota Jahangir!' },
+      { name: 'উত্তরা · Uttara', sky: 0x7fd8ff, metro: true, flicker: false, desc: 'Wide Avenue & VIP Convoys' },
+      { name: 'যাত্রাবাড়ী · Jatrabari', sky: 0xd9a07b, metro: false, flicker: false, desc: 'Flyover Ramps & Heavy Trucks' }
+    ];
+
+    // ==========================================================
+    // BUILD PLAYER 'BANGLA TESLA' AUTO-RICKSHAW
+    // ==========================================================
+    function createAutoRickshaw() {
+      const grp = new THREE.Group();
+      const greenMat = new THREE.MeshLambertMaterial({ color: 0x0b8a42 });
+      const yellowMat = new THREE.MeshLambertMaterial({ color: 0xffcc00 });
+      const darkMat = new THREE.MeshLambertMaterial({ color: 0x1e2229 });
+      const glassMat = new THREE.MeshLambertMaterial({ color: 0x9ae4ff, transparent: true, opacity: 0.7 });
+
+      // Chassis
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.55, 2.8), greenMat);
+      base.position.y = 0.55; base.castShadow = true; grp.add(base);
+
+      // Canopy roof
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.14, 2.55), yellowMat);
+      roof.position.set(0, 1.95, 0.05); roof.castShadow = true; grp.add(roof);
+
+      // Pillars
+      [[-0.78, -0.95], [0.78, -0.95], [-0.78, 1.15], [0.78, 1.15]].forEach(([px, pz]) => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.15, 6), darkMat);
+        p.position.set(px, 1.38, pz); grp.add(p);
+      });
+
+      // Front nose + windshield
+      const nose = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.8, 0.75), greenMat);
+      nose.position.set(0, 0.95, -1.2); grp.add(nose);
+      const wind = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.65, 0.08), glassMat);
+      wind.position.set(0, 1.55, -1.0); wind.rotation.x = 0.2; grp.add(wind);
+
+      // Headlight
+      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfff5a8 }));
+      hl.position.set(0, 0.85, -1.58); grp.add(hl);
+
+      // Back 'Mayer Doa' plate
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.3, 0.06), new THREE.MeshBasicMaterial({ color: 0xff2a55 }));
+      plate.position.set(0, 0.65, 1.43); grp.add(plate);
+
+      // 3 Wheels
+      const wheels = [];
+      [[0, -1.2], [-0.85, 0.95], [0.85, 0.95]].forEach(([wx, wz]) => {
+        const w = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 12), darkMat);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(wx, 0.32, wz);
+        grp.add(w); wheels.push(w);
+      });
+
+      // Upgrade props
+      const tiger = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.3, 0.5), new THREE.MeshLambertMaterial({ color: 0xff7700 }));
+      tiger.position.set(0, 1.5, -1.25); tiger.visible = false; grp.add(tiger);
+
+      const goat = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 0.75), new THREE.MeshLambertMaterial({ color: 0xf4f4f4 }));
+      goat.position.set(0, 2.3, 0.1); goat.visible = false; grp.add(goat);
+
+      return { grp, wheels, tiger, goat };
+    }
+    const playerAuto = createAutoRickshaw();
+    scene.add(playerAuto.grp);
+
+    // ==========================================================
+    // PROCEDURAL WORLD CHUNKS (DHAKA BOULEVARD)
+    // ==========================================================
+    const CHUNK_LEN = 45;
+    const NUM_CHUNKS = 7;
+    const chunks = [];
+    const destructibles = [];
+    const vehicles = [];
+    const specialZones = []; // yellow charge, pink booth, passenger, ramp, pothole
+    const chasers = [];
+    const particles = [];
+
+    const roadMat = new THREE.MeshLambertMaterial({ color: 0x2b2f38 });
+    const pathMat = new THREE.MeshLambertMaterial({ color: 0x5c6370 });
+    const dividerMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+
+    function buildWorldChunk(idx) {
+      const g = new THREE.Group();
+      g.position.z = -idx * CHUNK_LEN;
+
+      // Road surface (width 22: x from -11 to +11. x < 0 = Wrong Side!)
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(22, CHUNK_LEN), roadMat);
+      road.rotation.x = -Math.PI / 2; road.receiveShadow = true; g.add(road);
+
+      // Footpaths
+      [-14.5, 14.5].forEach(fx => {
+        const fp = new THREE.Mesh(new THREE.BoxGeometry(7, 0.25, CHUNK_LEN), pathMat);
+        fp.position.set(fx, 0.12, 0); fp.receiveShadow = true; g.add(fp);
+      });
+
+      // Median divider (leave occasional gap every 2nd chunk)
+      if (idx % 2 === 0) {
+        const div = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, CHUNK_LEN - 8), dividerMat);
+        div.position.set(0, 0.17, 0); g.add(div);
+      }
+
+      // Lane dashes
+      [-5.5, 5.5].forEach(lx => {
+        for (let z = -18; z <= 18; z += 9) {
+          const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 4), new THREE.MeshBasicMaterial({ color: 0xffd54f }));
+          dash.rotation.x = -Math.PI / 2; dash.position.set(lx, 0.02, z); g.add(dash);
+        }
+      });
+
+      // Dhaka Buildings & Shops on both sides
+      const bColors = [0xd96b43, 0x457b9d, 0xe9c46a, 0x2a9d8f, 0x9b5de5, 0xc9ada7];
+      [-16, 16].forEach(bx => {
+        for (let z = -15; z <= 15; z += 15) {
+          const h = 7 + Math.random() * 14;
+          const b = new THREE.Mesh(
+            new THREE.BoxGeometry(6.5, h, 11),
+            new THREE.MeshLambertMaterial({ color: bColors[Math.floor(Math.random() * bColors.length)] })
+          );
+          b.position.set(bx + (bx < 0 ? -2.2 : 2.2), h / 2, z);
+          g.add(b);
+        }
+      });
+
+      // Metro Rail Viaduct overhead
+      const metroGroup = new THREE.Group();
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 9.5, 10), new THREE.MeshLambertMaterial({ color: 0x8d99ae }));
+      pillar.position.set(0, 4.75, 0); metroGroup.add(pillar);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.1, CHUNK_LEN), new THREE.MeshLambertMaterial({ color: 0xadb5bd }));
+      deck.position.set(0, 9.8, 0); metroGroup.add(deck);
+      g.add(metroGroup);
+
+      // Streetlamp pole
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 7.5, 6), new THREE.MeshLambertMaterial({ color: 0x333a44 }));
+      pole.position.set(11.4, 3.75, 0); g.add(pole);
+      const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe066 }));
+      lampBulb.position.set(10.5, 7.4, 0); g.add(lampBulb);
+
+      scene.add(g);
+      return { g, metroGroup, lampBulb, idx };
+    }
+    for (let i = 0; i < NUM_CHUNKS; i++) chunks.push(buildWorldChunk(i));
+
+    // ==========================================================
+    // ENTITY FACTORIES (TRAFFIC, SHOPS, SPECIAL ZONES)
+    // ==========================================================
+    function spawnTrafficVehicle(zPos, forceType = null) {
+      const types = ['car', 'car', 'cng', 'bike', 'bus', 'truck', 'vip'];
+      const type = forceType || types[Math.floor(Math.random() * types.length)];
+      const grp = new THREE.Group();
+      const wrongLane = Math.random() < 0.45;
+      const x = wrongLane ? (-2.5 - Math.random() * 6.5) : (2.5 + Math.random() * 6.5);
+      grp.position.set(x, 0, zPos);
+      // Wrong lane drives toward player (+z), right lane drives away (-z)
+      const dir = wrongLane ? 1 : -1;
+      if (dir === 1) grp.rotation.y = Math.PI;
+
+      let w = 1.9, len = 4, speed = 11 + Math.random() * 8, danger = false, value = 45000;
+
+      if (type === 'bus' || type === 'truck') {
+        danger = true; w = 2.6; len = 8.5; speed = 14 + Math.random() * 6;
+        const bodyCol = type === 'bus' ? 0xd62828 : 0x2b9348;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(w, 2.9, len), new THREE.MeshLambertMaterial({ color: bodyCol }));
+        body.position.y = 1.7; body.castShadow = true; grp.add(body);
+        // RED WARNING UNDERGLOW (নিচে লাল আলো মানে দূরে থাকেন)
+        const glow = new THREE.Mesh(new THREE.PlaneGeometry(w + 1.4, len + 1.5), new THREE.MeshBasicMaterial({ color: 0xff1e1e, transparent: true, opacity: 0.65, side: THREE.DoubleSide }));
+        glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06; grp.add(glow);
+      } else if (type === 'cng') {
+        w = 1.5; len = 2.6; value = 28000;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, 1.5, len), new THREE.MeshLambertMaterial({ color: 0x16a34a }));
+        b.position.y = 0.9; grp.add(b);
+      } else if (type === 'bike') {
+        w = 0.8; len = 1.9; value = 18000; speed = 16 + Math.random() * 8;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, 1.0, len), new THREE.MeshLambertMaterial({ color: 0x111827 }));
+        b.position.y = 0.65; grp.add(b);
+      } else if (type === 'vip') {
+        w = 2.1; len = 4.6; value = 180000; speed = 18;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, 1.45, len), new THREE.MeshLambertMaterial({ color: 0x111111 }));
+        b.position.y = 0.85; grp.add(b);
+        const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.2, 0.3), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
+        beacon.position.y = 1.65; grp.add(beacon);
+      } else {
+        const cols = [0xf8fafc, 0x3b82f6, 0xef4444, 0x64748b, 0xf59e0b];
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, 1.25, len), new THREE.MeshLambertMaterial({ color: cols[Math.floor(Math.random() * cols.length)] }));
+        b.position.y = 0.78; b.castShadow = true; grp.add(b);
+      }
+
+      scene.add(grp);
+      vehicles.push({ grp, type, w, len, speed, dir, danger, value, smashed: false, vy: 0, vx: 0, vz: 0 });
+    }
+
+    function spawnDestructibleProp(zPos) {
+      const kind = Math.random() < 0.55 ? 'fruitvan' : 'shop';
+      const grp = new THREE.Group();
+      const side = Math.random() < 0.5 ? -10.2 : 10.2;
+      grp.position.set(side, 0, zPos);
+      if (kind === 'fruitvan') {
+        const cart = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 2.3), new THREE.MeshLambertMaterial({ color: 0x8b5a2b }));
+        cart.position.y = 0.55; grp.add(cart);
+        const fruit = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.4, 2.0), new THREE.MeshLambertMaterial({ color: 0xff9f1c }));
+        fruit.position.y = 1.1; grp.add(fruit);
+      } else {
+        const stall = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.2, 3.0), new THREE.MeshLambertMaterial({ color: 0x0ea5e9 }));
+        stall.position.y = 1.1; grp.add(stall);
+      }
+      scene.add(grp);
+      destructibles.push({ grp, kind, value: kind === 'shop' ? 85000 : 32000, smashed: false, vy: 0, vx: 0 });
+    }
+
+    function spawnSpecialZone(zPos, forcedKind = null) {
+      const kinds = ['charge', 'booth', 'passenger', 'ramp', 'pothole'];
+      const kind = forcedKind || kinds[Math.floor(Math.random() * kinds.length)];
+      const grp = new THREE.Group();
+      let x = (Math.random() < 0.5 ? 8.2 : -8.2);
+      if (kind === 'ramp' || kind === 'pothole') x = (Math.random() - 0.5) * 14;
+      grp.position.set(x, 0, zPos);
+
+      if (kind === 'charge') {
+        // Yellow Stripe + Illegal Pole Hook
+        const pad = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 6.5), new THREE.MeshBasicMaterial({ color: 0xffea00, transparent: true, opacity: 0.78 }));
+        pad.rotation.x = -Math.PI / 2; pad.position.y = 0.04; grp.add(pad);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 6, 6), new THREE.MeshLambertMaterial({ color: 0x444444 }));
+        pole.position.set(x > 0 ? 2.4 : -2.4, 3, 0); grp.add(pole);
+      } else if (kind === 'booth') {
+        // Pink Stripe + Sunday Monday Close Booth
+        const pad = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 6.5), new THREE.MeshBasicMaterial({ color: 0xff4fa3, transparent: true, opacity: 0.8 }));
+        pad.rotation.x = -Math.PI / 2; pad.position.y = 0.04; grp.add(pad);
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.3, 1.8), new THREE.MeshLambertMaterial({ color: 0x2563eb }));
+        box.position.set(x > 0 ? 2.4 : -2.4, 1.15, 0); grp.add(box);
+      } else if (kind === 'passenger') {
+        const pad = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 5.5), new THREE.MeshBasicMaterial({ color: 0x00d084, transparent: true, opacity: 0.65 }));
+        pad.rotation.x = -Math.PI / 2; pad.position.y = 0.04; grp.add(pad);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 1.5, 8), new THREE.MeshLambertMaterial({ color: 0xf43f5e }));
+        body.position.set(x > 0 ? 1.8 : -1.8, 0.85, 0); grp.add(body);
+      } else if (kind === 'ramp') {
+        const ramp = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.3, 5.0), new THREE.MeshLambertMaterial({ color: 0xd97706 }));
+        ramp.rotation.x = 0.28; ramp.position.y = 0.55; grp.add(ramp);
+      } else {
+        const hole = new THREE.Mesh(new THREE.CircleGeometry(1.9, 14), new THREE.MeshBasicMaterial({ color: 0x1e3a5f }));
+        hole.rotation.x = -Math.PI / 2; hole.position.y = 0.05; grp.add(hole);
+      }
+      scene.add(grp);
+      specialZones.push({ grp, kind, used: false });
+    }
+
+    function spawnChaser(isJahangir = false) {
+      const grp = new THREE.Group();
+      const col = isJahangir ? 0xfacc15 : 0xef4444;
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.55, 8), new THREE.MeshLambertMaterial({ color: col }));
+      b.position.y = 0.8; grp.add(b);
+      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), new THREE.MeshLambertMaterial({ color: 0xf1c27d }));
+      hd.position.y = 1.75; grp.add(hd);
+      grp.position.set(player.x + (Math.random() - 0.5) * 8, 0, player.z + 18 + Math.random() * 8);
+      scene.add(grp);
+      chasers.push({ grp, isJahangir, speed: isJahangir ? 20 : (14 + Math.random() * 5) });
+    }
+
+    // ==========================================================
+    // VFX PARTICLE SYSTEM
+    // ==========================================================
+    function emitParticles(x, y, z, color, count = 16, speed = 10) {
+      const geo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
+      const mat = new THREE.MeshBasicMaterial({ color });
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        scene.add(m);
+        particles.push({
+          m, life: 0.7 + Math.random() * 0.4,
+          vx: (Math.random() - 0.5) * speed,
+          vy: 3 + Math.random() * speed,
+          vz: (Math.random() - 0.5) * speed
+        });
+      }
+    }
+
+    function showToast(msg, color = '#ffcc00') {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.style.borderLeftColor = color;
+      el.textContent = msg;
+      document.getElementById('toastFeed').appendChild(el);
+      setTimeout(() => el.remove(), 1550);
+    }
+
+    // ==========================================================
+    // GAME STATE & CONTROLS
+    // ==========================================================
+    const keys = {};
+    const player = {
+      x: 4, y: 0, z: 0, vy: 0, speed: 0, steer: 0,
+      battery: 100, heat: 0, loss: 0, fare: 0, hits: 0, dist: 0,
+      hasPassenger: false, boostTimer: 0, shake: 0, sergeantOn: false, zoneIdx: 0
+    };
+    let gameState = 'menu'; // menu | playing | ended
+    let currentMode = 'free';
+    let blackoutTimer = 0;
+    let lastSpawnZ = -40;
+
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (gameState === 'playing') {
+        if (k === 'h') sfx.playHorn();
+        if (k === 'b') triggerSoundBomb();
+        if (k === 'r') cycleRadio();
+        if (k === ' ') triggerBoost();
+      }
+    });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+    function bindTouch(id, key) {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', e => { e.preventDefault(); keys[key] = true; });
+      el.addEventListener('pointerup', () => keys[key] = false);
+      el.addEventListener('pointerleave', () => keys[key] = false);
+    }
+    bindTouch('tLeft', 'a'); bindTouch('tRight', 'd'); bindTouch('tUp', 'w'); bindTouch('tDown', 's');
+    document.getElementById('tHorn').addEventListener('pointerdown', () => sfx.playHorn());
+    document.getElementById('tBomb').addEventListener('pointerdown', () => triggerSoundBomb());
+    document.getElementById('tBoost').addEventListener('pointerdown', () => triggerBoost());
+
+    function triggerSoundBomb() {
+      sfx.playSoundBomb();
+      showToast('🔊 SOUND BOMB: রাস্তা কি তোর বাপের?!', '#ff4fa3');
+      // Scatter nearby chasers slightly
+      chasers.forEach(c => { c.grp.position.z += 4; });
+    }
+    function triggerBoost() {
+      if (player.battery <= 8) return;
+      player.boostTimer = save.upgrades.nitro ? 1.8 : 1.1;
+      player.battery = Math.max(0, player.battery - 5);
+      if (player.sergeantOn) {
+        player.sergeantOn = false;
+        showToast('💨 সার্জেন্ট ছিটকে পড়েছে! Sergeant shaken off!', '#35d0ff');
+      }
+    }
+    function cycleRadio() {
+      sfx.radioMode = (sfx.radioMode + 1) % 3;
+      const names = ['🔇 Radio Off', '📻 Radio 1: Dhaka Folk', '📻 Radio 2: Jam Synth'];
+      document.getElementById('btnRadio').textContent = names[sfx.radioMode];
+    }
+
+    // ==========================================================
+    // START & END RUN
+    // ==========================================================
+    function clearEntities() {
+      [...vehicles, ...destructibles, ...specialZones, ...chasers, ...particles].forEach(o => {
+        scene.remove(o.grp || o.m);
+      });
+      vehicles.length = 0; destructibles.length = 0; specialZones.length = 0;
+      chasers.length = 0; particles.length = 0;
+    }
+
+    function startGame() {
+      sfx.init();
+      clearEntities();
+      currentMode = document.getElementById('modeSelect').value;
+      Object.assign(player, {
+        x: 4, y: 0, z: 0, vy: 0, speed: 12, steer: 0,
+        battery: 100, heat: currentMode === 'wanted' ? 65 : 0,
+        loss: 0, fare: 0, hits: 0, dist: 0,
+        hasPassenger: false, boostTimer: 0, shake: 0, sergeantOn: false, zoneIdx: 0
+      });
+      playerAuto.grp.position.set(4, 0, 0);
+      playerAuto.grp.rotation.set(0, 0, 0);
+      playerAuto.tiger.visible = !!save.upgrades.tiger;
+      playerAuto.goat.visible = !!save.upgrades.goat;
+
+      for (let i = 0; i < NUM_CHUNKS; i++) chunks[i].g.position.z = -i * CHUNK_LEN;
+      lastSpawnZ = -25;
+      for (let z = -35; z > -240; z -= 16) spawnStep(z);
+
+      document.getElementById('menuScreen').style.display = 'none';
+      document.getElementById('endScreen').style.display = 'none';
+      document.getElementById('hud').style.display = 'flex';
+      gameState = 'playing';
+      showToast('🛺 বাংলার টেসলা রাস্তায় নেমেছে! NO BRAKES!', '#00d084');
+    }
+
+    function spawnStep(z) {
+      const trafficChance = currentMode === 'rush' ? 0.95 : 0.72;
+      if (Math.random() < trafficChance) spawnTrafficVehicle(z);
+      if (Math.random() < 0.45) spawnDestructibleProp(z);
+      if (Math.random() < 0.52) spawnSpecialZone(z);
+      lastSpawnZ = z;
+    }
+
+    function endGame(reason) {
+      if (gameState !== 'playing') return;
+      gameState = 'ended';
+      sfx.setMotor(0, false);
+      sfx.playCrash(true);
+
+      // Save bank & tasks
+      save.bank += Math.floor(player.fare);
+      if (player.loss > save.bestLoss) save.bestLoss = player.loss;
+      save.tasks.hits += player.hits;
+      save.tasks.distance += Math.floor(player.dist);
+      save.tasks.fares += Math.floor(player.fare);
+      persist();
+
+      // Capture Canvas Photo before overlay
+      renderer.render(scene, camera);
+      const snap = canvas.toDataURL('image/jpeg', 0.8);
+      document.getElementById('npPhoto').src = snap;
+
+      const headlines = {
+        bus: 'বাসের সাথে টক্কর দিতে গিয়ে উড়ন্ত হলো বাংলার টেসলা!',
+        crowd: 'ক্ষুব্ধ জনতার গণধোলাইয়ের মুখে অটো চালক: অটো খণ্ড-বিখণ্ড!',
+        battery: 'মাঝরাস্তায় চার্জ শেষ, অবৈধ হুক খুঁজতে গিয়ে ধরা!',
+      };
+      document.getElementById('npHeadline').textContent = headlines[reason] || headlines.bus;
+      document.getElementById('npStory').textContent = `ঢাকার ${ZONES[player.zoneIdx].name} এলাকায় নজিরবিহীন তাণ্ডব চালিয়ে মোট ৳${player.loss.toLocaleString()} টাকার জাতীয় ক্ষতি করেছে এক বেপরোয়া অটো চালক। প্রত্যক্ষদর্শীরা জানান, অটোতে কোনো ব্রেক ছিল না এবং চালক ক্রমাগত সাউন্ড বম্ব বাজাচ্ছিলেন।`;
+      document.getElementById('npDate').textContent = new Date().toLocaleDateString('bn-BD');
+      document.getElementById('npLoss').textContent = '৳' + player.loss.toLocaleString();
+      document.getElementById('npFare').textContent = '৳' + Math.floor(player.fare);
+      document.getElementById('npHits').textContent = player.hits;
+      document.getElementById('npDist').textContent = Math.floor(player.dist) + ' m';
+      const rank = player.loss > 500000 ? 'মোস্ট ওয়ান্টেড ওস্তাদ' : (player.loss > 150000 ? 'রাস্তার বাপ' : 'নতুন পাইলট');
+      document.getElementById('npRank').textContent = rank;
+
+      document.getElementById('hud').style.display = 'none';
+      document.getElementById('endScreen').style.display = 'flex';
+    }
+
+    // ==========================================================
+    // GARAGE & TASKS UI
+    // ==========================================================
+    const UPGRADES = [
+      { id: 'tiger', name: '🐯 সুন্দরবনের বাঘ (Hood)', price: 300, desc: '+20% National Loss per crash' },
+      { id: 'goat', name: '🐐 শিক্ষিত ছাগল (Roof)', price: 450, desc: 'Passengers pay +30% extra fare' },
+      { id: 'nitro', name: '🔥 রকেট বুস্ট (Turbo)', price: 500, desc: 'Longer & faster Spacebar boost' },
+      { id: 'battery', name: '🔋 মেগা ব্যাটারি', price: 400, desc: '35% slower battery drain' }
+    ];
+    function renderGarage() {
+      document.getElementById('garageBank').textContent = '৳' + save.bank;
+      document.getElementById('bankDisplay').textContent = '৳' + save.bank;
+      const list = document.getElementById('garageList');
+      list.innerHTML = '';
+      UPGRADES.forEach(u => {
+        const owned = save.upgrades[u.id];
+        const card = document.createElement('div'); card.className = 'item-card';
+        card.innerHTML = `<div><b>${u.name}</b><div style="font-size:12px;color:#a6b0c3;margin-top:4px;">${u.desc}</div></div>`;
+        const btn = document.createElement('button');
+        btn.className = owned ? 'btn-sec' : 'btn-primary';
+        btn.style.padding = '8px'; btn.style.fontSize = '13px';
+        btn.textContent = owned ? '✓ Equipped' : `Buy ৳${u.price}`;
+        btn.disabled = owned || save.bank < u.price;
+        btn.onclick = () => { save.bank -= u.price; save.upgrades[u.id] = true; persist(); renderGarage(); };
+        card.appendChild(btn); list.appendChild(card);
+      });
+    }
+    function renderTasks() {
+      const list = document.getElementById('tasksList'); list.innerHTML = '';
+      const tasks = [
+        { title: '💥 Smash 25 Vehicles/Shops', cur: save.tasks.hits, goal: 25 },
+        { title: '🛣️ Drive 1,500m in Dhaka', cur: save.tasks.distance, goal: 1500 },
+        { title: '💸 Earn ৳500 in Fares', cur: save.tasks.fares, goal: 500 }
+      ];
+      tasks.forEach(t => {
+        const done = t.cur >= t.goal;
+        const card = document.createElement('div'); card.className = 'item-card';
+        card.innerHTML = `<b>${t.title}</b><div>${Math.min(t.cur, t.goal)} / ${t.goal} ${done ? '✅ Completed!' : ''}</div>`;
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById('btnStart').onclick = startGame;
+    document.getElementById('btnReplay').onclick = startGame;
+    document.getElementById('btnQuit').onclick = () => { gameState = 'menu'; sfx.setMotor(0, false); document.getElementById('hud').style.display = 'none'; document.getElementById('menuScreen').style.display = 'flex'; renderGarage(); };
+    document.getElementById('btnToMenu').onclick = () => { document.getElementById('endScreen').style.display = 'none'; document.getElementById('menuScreen').style.display = 'flex'; renderGarage(); };
+    document.getElementById('btnGarage').onclick = () => { renderGarage(); document.getElementById('garageScreen').style.display = 'flex'; };
+    document.getElementById('btnCloseGarage').onclick = () => document.getElementById('garageScreen').style.display = 'none';
+    document.getElementById('btnTasks').onclick = () => { renderTasks(); document.getElementById('tasksScreen').style.display = 'flex'; };
+    document.getElementById('btnCloseTasks').onclick = () => document.getElementById('tasksScreen').style.display = 'none';
+    document.getElementById('btnRadio').onclick = cycleRadio;
+    document.getElementById('btnLangMenu').onclick = document.getElementById('btnLangHud').onclick = () => { lang = lang === 'bn' ? 'en' : 'bn'; applyLang(); };
+    renderGarage();
+
+    // ==========================================================
+    // MAIN ANIMATION LOOP
+    // ==========================================================
+    let prevTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - prevTime) / 1000);
+      prevTime = now;
+
+      if (gameState === 'playing') {
+        updateGame(dt);
+      } else {
+        // Idle orbit camera on menu
+        camera.position.set(Math.sin(now * 0.0004) * 8, 4.5, playerAuto.grp.position.z + 9);
+        camera.lookAt(playerAuto.grp.position);
+      }
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    function updateGame(dt) {
+      sfx.updateMusic(true);
+
+      // Controls & Arcade Driving (No Brakes feels wild!)
+      const accel = (keys['w'] || keys['arrowup']) ? 26 : ((keys['s'] || keys['arrowdown']) ? -14 : 6);
+      const maxSpd = player.boostTimer > 0 ? 44 : 28;
+      player.speed = Math.max(-8, Math.min(maxSpd, player.speed + accel * dt));
+      if (player.boostTimer > 0) player.boostTimer -= dt;
+
+      const steerIn = ((keys['a'] || keys['arrowleft']) ? -1 : 0) + ((keys['d'] || keys['arrowright']) ? 1 : 0);
+      player.x += steerIn * 14 * dt;
+      player.x = Math.max(-10.5, Math.min(10.5, player.x));
+      player.z -= player.speed * dt;
+      player.dist += Math.max(0, player.speed * dt);
+
+      // Jump / Gravity
+      if (player.y > 0 || player.vy > 0) {
+        player.y += player.vy * dt;
+        player.vy -= 26 * dt;
+        if (player.y <= 0) { player.y = 0; player.vy = 0; }
+      }
+
+      // Battery drain
+      const drainRate = save.upgrades.battery ? 1.5 : 2.3;
+      player.battery = Math.max(0, player.battery - drainRate * dt);
+      if (player.battery <= 0) { endGame('battery'); return; }
+
+      // Passenger fare accumulation
+      if (player.hasPassenger) {
+        const mult = save.upgrades.goat ? 1.3 : 1.0;
+        player.fare += player.speed * 0.45 * mult * dt;
+      }
+
+      // Update Player Mesh
+      playerAuto.grp.position.set(player.x, player.y, player.z);
+      playerAuto.grp.rotation.z = THREE.MathUtils.lerp(playerAuto.grp.rotation.z, -steerIn * 0.16, 0.15);
+      playerAuto.wheels.forEach(w => { w.rotation.x -= player.speed * dt * 0.9; });
+      sfx.setMotor(Math.abs(player.speed) / 36, true);
+
+      // District progression (every 220m)
+      const newZoneIdx = Math.floor(player.dist / 220) % ZONES.length;
+      if (newZoneIdx !== player.zoneIdx) {
+        player.zoneIdx = newZoneIdx;
+        const zData = ZONES[newZoneIdx];
+        document.getElementById('zoneBadge').textContent = zData.name;
+        showToast('📍 ' + zData.name + ' — ' + zData.desc, '#00d084');
+        if (zData.flicker) spawnChaser(true); // Fota Jahangir in Mohammadpur!
+      }
+      const curZone = ZONES[player.zoneIdx];
+      scene.background.lerp(new THREE.Color(curZone.sky), 0.03);
+      scene.fog.color.copy(scene.background);
+
+      // Recycle World Chunks
+      chunks.forEach(c => {
+        if (c.g.position.z - player.z > CHUNK_LEN * 1.3) {
+          c.g.position.z -= NUM_CHUNKS * CHUNK_LEN;
+        }
+        c.metroGroup.visible = curZone.metro;
+        c.lampBulb.material.color.setHex(blackoutTimer > 0 ? 0x111111 : 0xffe066);
+      });
+      if (blackoutTimer > 0) blackoutTimer -= dt;
+      document.getElementById('blackoutOverlay').style.opacity = blackoutTimer > 0 ? '0.6' : '0';
+
+      // Spawn ahead
+      while (lastSpawnZ > player.z - 220) spawnStep(lastSpawnZ - 16);
+
+      // Wrong side check
+      const isWrongSide = player.x < -0.5;
+      document.getElementById('comboBadge').textContent = isWrongSide ? '⚠️ WRONG SIDE 2x LOSS!' : (player.sergeantOn ? '👮 সার্জেন্ট উঠেছে! Press SPACE!' : '');
+
+      // Update Traffic Vehicles
+      for (let i = vehicles.length - 1; i >= 0; i--) {
+        const v = vehicles[i];
+        if (!v.smashed) {
+          v.grp.position.z += v.dir * v.speed * dt;
+          if (Math.abs(v.grp.position.z - player.z) < 12 && v.danger && Math.random() < 0.02) sfx.playHorn();
+        } else {
+          v.grp.position.x += v.vx * dt; v.grp.position.y += v.vy * dt; v.grp.position.z += v.vz * dt;
+          v.vy -= 22 * dt; v.grp.rotation.x += 4 * dt; v.grp.rotation.y += 5 * dt;
+        }
+        // Collision with Player
+        if (!v.smashed && player.y < 1.8) {
+          const dx = Math.abs(v.grp.position.x - player.x);
+          const dz = Math.abs(v.grp.position.z - player.z);
+          if (dx < (v.w * 0.5 + 0.75) && dz < (v.len * 0.5 + 1.2)) {
+            if (v.danger) {
+              endGame('bus'); return;
+            } else {
+              v.smashed = true;
+              v.vx = (v.grp.position.x - player.x) * 8 + (Math.random() - 0.5) * 8;
+              v.vy = 11 + Math.random() * 6;
+              v.vz = -player.speed * 0.9;
+              const mult = (isWrongSide ? 2 : 1) * (save.upgrades.tiger ? 1.2 : 1);
+              const gain = Math.round(v.value * mult);
+              player.loss += gain; player.hits++; player.shake = 0.35;
+              player.heat = Math.min(100, player.heat + 18);
+              if (player.hasPassenger) player.fare = Math.max(0, player.fare - 15);
+              sfx.playCrash(false);
+              emitParticles(v.grp.position.x, 1, v.grp.position.z, 0xffaa00, 14, 14);
+              showToast(`💥 জাতীয় ক্ষতি +৳${gain.toLocaleString()}!`, '#ff5a36');
+              if (Math.random() < 0.65 && chasers.length < 5) spawnChaser(false);
+              if (v.type === 'vip') { player.sergeantOn = true; sfx.playWhistle(); }
+            }
+          }
+        }
+        if (v.grp.position.z - player.z > 35) { scene.remove(v.grp); vehicles.splice(i, 1); }
+      }
+
+      // Update Destructible Fruit Vans & Shops
+      for (let i = destructibles.length - 1; i >= 0; i--) {
+        const d = destructibles[i];
+        if (d.smashed) {
+          d.grp.position.x += d.vx * dt; d.grp.position.y += d.vy * dt; d.vy -= 22 * dt; d.grp.rotation.z += 5 * dt;
+        } else if (Math.abs(d.grp.position.x - player.x) < 1.8 && Math.abs(d.grp.position.z - player.z) < 2.1) {
+          d.smashed = true; d.vx = (d.grp.position.x > 0 ? 1 : -1) * 10; d.vy = 9;
+          const gain = Math.round(d.value * (isWrongSide ? 2 : 1));
+          player.loss += gain; player.hits++; player.heat = Math.min(100, player.heat + 22); player.shake = 0.3;
+          sfx.playCrash(false);
+          emitParticles(d.grp.position.x, 1, d.grp.position.z, 0xff9f1c, 16, 12);
+          showToast(`🏪 দোকান গুঁড়িয়ে +৳${gain.toLocaleString()}!`, '#ffcc00');
+          if (chasers.length < 6) spawnChaser(false);
+        }
+        if (d.grp.position.z - player.z > 30) { scene.remove(d.grp); destructibles.splice(i, 1); }
+      }
+
+      // Update Special Zones (Charge, Booth, Passenger, Ramp, Pothole)
+      for (let i = specialZones.length - 1; i >= 0; i--) {
+        const s = specialZones[i];
+        const dx = Math.abs(s.grp.position.x - player.x);
+        const dz = Math.abs(s.grp.position.z - player.z);
+        if (dx < 2.4 && dz < 3.4) {
+          if (s.kind === 'charge') {
+            player.battery = Math.min(100, player.battery + 65 * dt);
+            blackoutTimer = 2.0;
+            if (Math.random() < 0.25) { sfx.playZap(); emitParticles(player.x, 2, player.z, 0x38bdf8, 5, 6); }
+            if (!s.used) { s.used = true; showToast('⚡ মেইন লাইন থেকে ফ্রি চার্জ! এলাকা অন্ধকার!', '#ffea00'); }
+          } else if (s.kind === 'booth' && !s.used) {
+            s.used = true; player.heat = 0; player.sergeantOn = false;
+            chasers.forEach(c => scene.remove(c.grp)); chasers.length = 0;
+            player.fare = Math.max(0, player.fare - 25);
+            sfx.playWhistle(); showToast('🩷 চা-পানি দিয়ে মামলা ক্লোজ! Sunday Monday Close!', '#ff4fa3');
+          } else if (s.kind === 'passenger' && !s.used) {
+            s.used = true; player.hasPassenger = true; player.fare += 50; sfx.playCoin();
+            showToast('🙋 মামা উঠছে! ভাড়া বাড়ছে! (+৳50)', '#00d084');
+          } else if (s.kind === 'ramp' && !s.used) {
+            s.used = true; player.vy = 13.5; sfx.playHorn();
+            showToast('🛫 ঠেলাগাড়ি র‍্যাম্প! উড়াল পঙ্খি!', '#35d0ff');
+          } else if (s.kind === 'pothole' && !s.used && player.y < 0.4) {
+            s.used = true; player.speed *= 0.65;
+            emitParticles(player.x, 0.4, player.z, 0x60a5fa, 12, 8);
+            showToast('🌊 রাস্তার গর্তে মাছ ধরার পুকুর!', '#60a5fa');
+          }
+        }
+        if (s.grp.position.z - player.z > 30) { scene.remove(s.grp); specialZones.splice(i, 1); }
+      }
+
+      // Update Angry Crowd & Fota Jahangir
+      for (let i = chasers.length - 1; i >= 0; i--) {
+        const c = chasers[i];
+        const dirX = player.x - c.grp.position.x;
+        const dirZ = player.z - c.grp.position.z;
+        const dist = Math.hypot(dirX, dirZ);
+        if (dist > 0.1) {
+          c.grp.position.x += (dirX / dist) * c.speed * dt;
+          c.grp.position.z += (dirZ / dist) * c.speed * dt;
+        }
+        if (dist < 1.5 && player.y < 1.2) {
+          if (c.isJahangir) {
+            scene.remove(c.grp); chasers.splice(i, 1);
+            player.fare += 120; sfx.playCoin();
+            showToast('💰 ফোঁটা জাহাঙ্গীর ধরা! +৳120 টিপস!', '#facc15');
+          } else {
+            endGame('crowd'); return;
+          }
+        }
+        if (c.grp.position.z - player.z > 40) { scene.remove(c.grp); chasers.splice(i, 1); }
+      }
+      player.heat = Math.max(0, player.heat - 2.5 * dt);
+
+      // Update Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
+        p.vy -= 18 * dt;
+        if (p.life <= 0) { scene.remove(p.m); particles.splice(i, 1); }
+      }
+
+      // Camera Follow + Shake + Sun
+      if (player.shake > 0) player.shake -= dt;
+      const sx = player.shake > 0 ? (Math.random() - 0.5) * 0.8 : 0;
+      const sy = player.shake > 0 ? (Math.random() - 0.5) * 0.8 : 0;
+      camera.position.set(player.x * 0.6 + sx, 5.8 + player.y * 0.5 + sy, player.z + 9.2);
+      camera.lookAt(player.x * 0.7, 1.3 + player.y * 0.5, player.z - 8);
+      sunLight.position.set(player.x + 25, 45, player.z + 20);
+      sunLight.target.position.set(player.x, 0, player.z - 10);
+
+      // HUD & Screen VFX
+      document.getElementById('lossVal').textContent = '৳' + player.loss.toLocaleString();
+      document.getElementById('fareVal').textContent = '৳' + Math.floor(player.fare);
+      document.getElementById('speedVal').textContent = Math.round(player.speed * 3.2);
+      document.getElementById('battFill').style.width = player.battery + '%';
+      document.getElementById('heatFill').style.width = player.heat + '%';
+      document.getElementById('missionLine').textContent = player.hasPassenger ? '🙋 যাত্রী গাড়িতে · Passenger aboard' : '🔍 যাত্রী খুঁজুন · Pick up passengers at green kerb';
+      document.getElementById('speedLines').style.opacity = player.boostTimer > 0 ? '0.9' : '0';
+      document.getElementById('dangerVignette').style.opacity = (player.battery < 18 || player.heat > 75) ? '0.85' : '0';
+    }
+  })();
+  </script>
+</body>
+</html>
