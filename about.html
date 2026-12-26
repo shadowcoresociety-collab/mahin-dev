@@ -101,16 +101,6 @@
   <div class="container">
     <div class="cert-header mb-4 ftco-animate">
       <h2 class="big text-center">Certificates & Credentials</h2>
-      <div class="text-center mb-3">
-        <span class="cert-count" id="cert-count">15 Verified Slots</span>
-      </div>
-      <div class="cert-filters text-center mb-4">
-        <button class="filter-chip active" data-filter="all">All</button>
-        <button class="filter-chip" data-filter="ai">AI & Automation</button>
-        <button class="filter-chip" data-filter="security">Cybersecurity & IT</button>
-        <button class="filter-chip" data-filter="leadership">Leadership & Volunteering</button>
-        <button class="filter-chip" data-filter="academic">Academic & Workshops</button>
-      </div>
     </div>
 
     <div class="cert-grid row d-flex" id="cert-grid">
@@ -202,27 +192,24 @@
   'use strict';
 
   const certs = [
-    { id: 1, file: 'cert-001.png', title: 'AI Automation Specialist', issuer: 'AI Automation Institute', year: 2024, category: 'ai' },
-    { id: 2, file: 'cert-002.png', title: 'AI Workflow Engineer', issuer: 'AI Automation Institute', year: 2024, category: 'ai' },
-    { id: 3, file: 'cert-003.png', title: 'Cybersecurity Analyst', issuer: 'Cybersecurity Institute', year: 2024, category: 'security' },
-    { id: 4, file: 'cert-004.png', title: 'Network Security Fundamentals', issuer: 'Cybersecurity Institute', year: 2024, category: 'security' },
-    { id: 5, file: 'cert-005.png', title: 'HP Power User', issuer: 'HP', year: 2024, category: 'academic' },
-    { id: 6, file: 'cert-006.png', title: 'HP Foundation', issuer: 'HP', year: 2024, category: 'academic' },
-    { id: 7, file: 'cert-007.png', title: 'HP Life', issuer: 'HP', year: 2024, category: 'academic' },
-    { id: 8, file: 'cert-008.png', title: 'Professional Development', issuer: 'Professional Institute', year: 2024, category: 'academic' },
-    { id: 9, file: 'cert-009.png', title: 'Leadership Excellence', issuer: 'Volunteer Leadership Program', year: 2024, category: 'leadership' },
-    { id: 10, file: 'cert-010.png', title: 'Technical Certification', issuer: 'Technical Institute', year: 2024, category: 'academic' },
-    { id: 11, file: 'cert-011.png', title: 'n8n Automation 101', issuer: 'n8n', year: 2024, category: 'ai' },
-    { id: 12, file: 'cert-012.png', title: 'n8n Automation 102', issuer: 'n8n', year: 2024, category: 'ai' },
-    { id: 13, file: 'cert-013.png', title: 'n8n Automation 103', issuer: 'n8n', year: 2024, category: 'ai' },
-    { id: 14, file: 'cert-014.png', title: 'Pending Upload', issuer: 'Coming Soon', year: 'Pending', category: 'academic', placeholder: true },
-    { id: 15, file: 'cert-015.png', title: 'Pending Upload', issuer: 'Coming Soon', year: 'Pending', category: 'security', placeholder: true },
+    { id: 1, file: 'cert-01.png' },
+    { id: 2, file: 'cert-02.png' },
+    { id: 3, file: 'cert-03.png' },
+    { id: 4, file: 'cert-04.png' },
+    { id: 5, file: 'cert-05.png' },
+    { id: 6, file: 'cert-06.png' },
+    { id: 7, file: 'cert-07.png' },
+    { id: 8, file: 'cert-08.png' },
+    { id: 9, file: 'cert-09.png' },
+    { id: 10, file: 'cert-10.png' },
+    { id: 11, file: 'cert-11.png' },
+    { id: 12, file: 'cert-12.png' },
+    { id: 13, file: 'cert-13.png' },
+    { id: 14, file: 'cert-14.png' },
+    { id: 15, file: 'cert-15.png' },
   ];
 
   const grid = document.getElementById('cert-grid');
-  const filters = document.querySelectorAll('.filter-chip');
-  const countEl = document.getElementById('cert-count');
-  let currentFilter = 'all';
 
   // Lightbox elements (created once)
   const lightbox = document.createElement('div');
@@ -259,10 +246,11 @@
         : '<img src="./assets/certificates/' + c.file + '" alt="' + c.title + '" onerror="this.style.display=\'none\'; this.parentElement.querySelector(\'.cert-placeholder\').style.display=\'flex\';">';
 
       card.innerHTML =
-        '<div class="cert-card-img">' + imgHtml + '</div>' +
+        '<div class="cert-card-img">' +
+        '<img src="./assets/certificates/' + c.file + '" alt="Certificate ' + c.id + '" onerror="this.style.display=\'none\'; this.parentElement.querySelector(\'.cert-placeholder\').style.display=\'flex\';">' +
+        '<div class="cert-placeholder"><span>PENDING</span><span>UPLOAD</span></div>' +
+        '</div>' +
         '<div class="cert-card-body">' +
-        '<h3 class="cert-card-title">' + c.title + '</h3>' +
-        '<div class="cert-card-meta"><span>' + c.issuer + '</span><span>' + c.year + '</span></div>' +
         '<div class="cert-card-view"><span class="view-badge">View</span></div>' +
         '</div>';
 
@@ -316,16 +304,6 @@
     currentIdx = (currentIdx - 1 + certs.length) % certs.length;
     updateLightbox();
   }
-
-  // Filter chip events
-  filters.forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      filters.forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      currentFilter = chip.dataset.filter;
-      render();
-    });
-  });
 
   // Lightbox events
   lightbox.querySelector('.cert-lightbox-close').addEventListener('click', closeLightbox);
