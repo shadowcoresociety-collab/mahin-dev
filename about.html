@@ -95,7 +95,32 @@
 </div>
 </div>
 </section>
+
+<!-- Certificate Gallery Section -->
+<section id="cert-section" class="ftco-section cert-section">
+  <div class="container">
+    <div class="cert-header mb-4 ftco-animate">
+      <h2 class="big text-center">Certificates & Credentials</h2>
+      <div class="text-center mb-3">
+        <span class="cert-count" id="cert-count">15 Verified Slots</span>
+      </div>
+      <div class="cert-filters text-center mb-4">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="ai">AI & Automation</button>
+        <button class="filter-chip" data-filter="security">Cybersecurity & IT</button>
+        <button class="filter-chip" data-filter="leadership">Leadership & Volunteering</button>
+        <button class="filter-chip" data-filter="academic">Academic & Workshops</button>
+      </div>
+    </div>
+
+    <div class="cert-grid row d-flex" id="cert-grid">
+      <!-- Certificate cards injected via JS -->
+    </div>
+  </div>
+</section>
+
 </main>
+
 <footer class="ftco-footer ftco-section">
     <div class="container">
       <div class="row mb-5">
@@ -170,5 +195,157 @@
 <script src="js/jquery.animateNumber.min.js"></script>
 <script src="js/scrollax.min.js"></script>
 <script src="js/main.js"></script>
+
+<!-- Certificate Gallery Data & Logic -->
+<script>
+(function () {
+  'use strict';
+
+  const certs = [
+    { id: 1, file: 'cert-001.png', title: 'AI Automation Specialist', issuer: 'AI Automation Institute', year: 2024, category: 'ai' },
+    { id: 2, file: 'cert-002.png', title: 'AI Workflow Engineer', issuer: 'AI Automation Institute', year: 2024, category: 'ai' },
+    { id: 3, file: 'cert-003.png', title: 'Cybersecurity Analyst', issuer: 'Cybersecurity Institute', year: 2024, category: 'security' },
+    { id: 4, file: 'cert-004.png', title: 'Network Security Fundamentals', issuer: 'Cybersecurity Institute', year: 2024, category: 'security' },
+    { id: 5, file: 'cert-005.png', title: 'HP Power User', issuer: 'HP', year: 2024, category: 'academic' },
+    { id: 6, file: 'cert-006.png', title: 'HP Foundation', issuer: 'HP', year: 2024, category: 'academic' },
+    { id: 7, file: 'cert-007.png', title: 'HP Life', issuer: 'HP', year: 2024, category: 'academic' },
+    { id: 8, file: 'cert-008.png', title: 'Professional Development', issuer: 'Professional Institute', year: 2024, category: 'academic' },
+    { id: 9, file: 'cert-009.png', title: 'Leadership Excellence', issuer: 'Volunteer Leadership Program', year: 2024, category: 'leadership' },
+    { id: 10, file: 'cert-010.png', title: 'Technical Certification', issuer: 'Technical Institute', year: 2024, category: 'academic' },
+    { id: 11, file: 'cert-011.png', title: 'n8n Automation 101', issuer: 'n8n', year: 2024, category: 'ai' },
+    { id: 12, file: 'cert-012.png', title: 'n8n Automation 102', issuer: 'n8n', year: 2024, category: 'ai' },
+    { id: 13, file: 'cert-013.png', title: 'n8n Automation 103', issuer: 'n8n', year: 2024, category: 'ai' },
+    { id: 14, file: 'cert-014.png', title: 'Pending Upload', issuer: 'Coming Soon', year: 'Pending', category: 'academic', placeholder: true },
+    { id: 15, file: 'cert-015.png', title: 'Pending Upload', issuer: 'Coming Soon', year: 'Pending', category: 'security', placeholder: true },
+  ];
+
+  const grid = document.getElementById('cert-grid');
+  const filters = document.querySelectorAll('.filter-chip');
+  const countEl = document.getElementById('cert-count');
+  let currentFilter = 'all';
+
+  // Lightbox elements (created once)
+  const lightbox = document.createElement('div');
+  lightbox.className = 'cert-lightbox';
+  lightbox.innerHTML = `
+    <button class="cert-lightbox-close" aria-label="Close">✕</button>
+    <div class="cert-lightbox-content">
+      <button class="cert-lightbox-btn cert-lightbox-prev" aria-label="Previous">&#10094;</button>
+      <img class="cert-lightbox-img" src="" alt="">
+      <div class="cert-lightbox-info">
+        <div class="cert-lightbox-title"></div>
+        <div class="cert-lightbox-meta"></div>
+      </div>
+      <button class="cert-lightbox-btn cert-lightbox-next" aria-label="Next">&#10095;</button>
+    </div>
+  `;
+  document.body.appendChild(lightbox);
+
+  let currentIdx = 0;
+
+  function render() {
+    grid.innerHTML = '';
+    const filtered = currentFilter === 'all' ? certs : certs.filter(c => c.category === currentFilter);
+    countEl.textContent = filtered.length + ' Verified Slots';
+
+    filtered.forEach((c, i) => {
+      const card = document.createElement('div');
+      card.className = 'cert-card';
+      card.dataset.index = i;
+      card.dataset.category = c.category;
+
+      const imgHtml = c.placeholder
+        ? '<div class="cert-placeholder"><span style="color:#f5a623;">PENDING</span><span>UPLOAD</span></div>'
+        : '<img src="./assets/certificates/' + c.file + '" alt="' + c.title + '" onerror="this.style.display=\'none\'; this.parentElement.querySelector(\'.cert-placeholder\').style.display=\'flex\';">';
+
+      card.innerHTML =
+        '<div class="cert-card-img">' + imgHtml + '</div>' +
+        '<div class="cert-card-body">' +
+        '<h3 class="cert-card-title">' + c.title + '</h3>' +
+        '<div class="cert-card-meta"><span>' + c.issuer + '</span><span>' + c.year + '</span></div>' +
+        '<div class="cert-card-view"><span class="view-badge">View</span></div>' +
+        '</div>';
+
+      card.addEventListener('click', function () {
+        openLightbox(parseInt(this.dataset.index, 10));
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  function openLightbox(idx) {
+    currentIdx = idx;
+    updateLightbox();
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function updateLightbox() {
+    const c = certs[currentIdx];
+    const img = lightbox.querySelector('.cert-lightbox-img');
+    const title = lightbox.querySelector('.cert-lightbox-title');
+    const meta = lightbox.querySelector('.cert-lightbox-meta');
+
+    if (c.placeholder) {
+      img.src = './assets/certificates/' + c.file;
+      img.style.display = 'none';
+      // Show placeholder content instead
+      img.parentElement.insertAdjacentHTML('afterbegin', '<div style="width:100%;height:75vh;background:#101012;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(245,166,35,0.3);border-radius:8px;color:#8a8a92;font-size:12px;font-weight:600;text-align:center;padding:40px;"><span style="color:#f5a623;">PENDING</span><span style="margin-top:8px;">UPLOAD</span></div>');
+    } else {
+      img.src = './assets/certificates/' + c.file;
+      img.style.display = 'block';
+      // Remove any placeholder div if present
+      const ph = img.parentElement.querySelector('div[style*="PENDING"]');
+      if (ph) ph.remove();
+    }
+    title.textContent = c.title;
+    meta.textContent = c.issuer + ' · ' + c.year;
+  }
+
+  function next() {
+    currentIdx = (currentIdx + 1) % certs.length;
+    updateLightbox();
+  }
+  function prev() {
+    currentIdx = (currentIdx - 1 + certs.length) % certs.length;
+    updateLightbox();
+  }
+
+  // Filter chip events
+  filters.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      filters.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentFilter = chip.dataset.filter;
+      render();
+    });
+  });
+
+  // Lightbox events
+  lightbox.querySelector('.cert-lightbox-close').addEventListener('click', closeLightbox);
+  lightbox.querySelector('.cert-lightbox-prev').addEventListener('click', function (e) { e.stopPropagation(); prev(); });
+  lightbox.querySelector('.cert-lightbox-next').addEventListener('click', function (e) { e.stopPropagation(); next(); });
+
+  lightbox.addEventListener('click', function (e) {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+
+  // Init
+  render();
+})();
+</script>
 </body>
 </html>
