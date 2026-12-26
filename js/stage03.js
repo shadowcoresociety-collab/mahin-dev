@@ -74,8 +74,9 @@
     const mount = canvas.parentElement;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = mount ? mount.getBoundingClientRect() : { width: 800, height: 450 };
-    const displayW = Math.max(1, Math.floor(rect.width));
-    const displayH = Math.max(1, Math.floor(rect.height));
+    // Cap dimensions to prevent runaway sizing in deep flex layouts
+    const displayW = Math.max(1, Math.min(Math.floor(rect.width), 1200));
+    const displayH = Math.max(1, Math.min(Math.floor(rect.height), 600));
     canvas.style.width = displayW + 'px';
     canvas.style.height = displayH + 'px';
     canvas.width = Math.floor(displayW * dpr);
