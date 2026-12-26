@@ -232,18 +232,10 @@
 
   function render() {
     grid.innerHTML = '';
-    const filtered = currentFilter === 'all' ? certs : certs.filter(c => c.category === currentFilter);
-    countEl.textContent = filtered.length + ' Verified Slots';
-
-    filtered.forEach((c, i) => {
+    certs.forEach((c, i) => {
       const card = document.createElement('div');
       card.className = 'cert-card';
       card.dataset.index = i;
-      card.dataset.category = c.category;
-
-      const imgHtml = c.placeholder
-        ? '<div class="cert-placeholder"><span style="color:#f5a623;">PENDING</span><span>UPLOAD</span></div>'
-        : '<img src="./assets/certificates/' + c.file + '" alt="' + c.title + '" onerror="this.style.display=\'none\'; this.parentElement.querySelector(\'.cert-placeholder\').style.display=\'flex\';">';
 
       card.innerHTML =
         '<div class="cert-card-img">' +
