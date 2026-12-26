@@ -387,6 +387,29 @@
   outline: 2px solid #f5a623;
   outline-offset: -2px;
 }
+
+/* ── Stage 03 & 04: content fills frame (no empty mount slot, no padding gap) ── */
+#stage-03 .stage-mount,
+#stage-04 .stage-mount {
+  display: none !important;
+}
+
+#stage-03 .stage-content,
+#stage-04 .stage-content {
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+
+#stage-03 .stage03-canvas,
+#stage-04 iframe {
+  flex: 1 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
 .pg-pixel-readout {
   font-size: 11px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
