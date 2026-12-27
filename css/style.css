@@ -10038,3 +10038,8 @@ textarea.form-control {
   position: relative;
   z-index: 1;
 }
+
+/* Prevent any sub-pixel horizontal overflow on body */
+body {
+  overflow-x: hidden;
+}
