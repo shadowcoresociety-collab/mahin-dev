@@ -10331,3 +10331,37 @@ html, body {
 .resume-right-motif .motif-tick:nth-child(5) { top: 58%; }
 .resume-right-motif .motif-tick:nth-child(6) { top: 70%; }
 .resume-right-motif .motif-tick:nth-child(7) { top: 82%; }
+
+/* ── Right-side amber trajectory motif ── */
+.resume-right-motif {
+  position: fixed;
+  top: 20vh;
+  right: 0;
+  width: 120px;
+  height: 60vh;
+  z-index: 1;
+  pointer-events: none;
+}
+.resume-right-motif .motif-line {
+  position: absolute;
+  top: 0;
+  right: 50px;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(to bottom, rgba(245, 166, 35, 0.3), rgba(245, 166, 35, 0.0));
+}
+.resume-right-motif .motif-tick {
+  position: absolute;
+  right: 48px;
+  width: 24px;
+  height: 2px;
+  background: #f5a623;
+  opacity: 0.6;
+}
+.resume-right-motif .motif-tick:nth-child(1) { top: 10%; }
+.resume-right-motif .motif-tick:nth-child(2) { top: 22%; }
+.resume-right-motif .motif-tick:nth-child(3) { top: 34%; }
+.resume-right-motif .motif-tick:nth-child(4) { top: 46%; }
+.resume-right-motif .motif-tick:nth-child(5) { top: 58%; }
+.resume-right-motif .motif-tick:nth-child(6) { top: 70%; }
+.resume-right-motif .motif-tick:nth-child(7) { top: 82%; }
