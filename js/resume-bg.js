@@ -30,6 +30,7 @@
 
   const canvas = document.createElement('canvas');
   canvas.className = 'resume-bg-canvas';
+  canvas.id = 'resume-bg-canvas';
   canvas.style.position = 'fixed';
   canvas.style.top = '0';
   canvas.style.left = '0';
