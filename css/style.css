@@ -10332,6 +10332,24 @@ html, body {
 .resume-right-motif .motif-tick:nth-child(6) { top: 70%; }
 .resume-right-motif .motif-tick:nth-child(7) { top: 82%; }
 
+/* ── Resume page: make elements transparent so canvas shows through ── */
+html {
+  background: transparent !important;
+}
+body {
+  background: transparent !important;
+}
+main {
+  background: transparent !important;
+}
+.ftco-section {
+  background: transparent !important;
+}
+.ftco-footer {
+  background: transparent !important;
+}
+
+
 /* ── Right-side amber trajectory motif ── */
 .resume-right-motif {
   position: fixed;
@@ -10365,3 +10383,21 @@ html, body {
 .resume-right-motif .motif-tick:nth-child(5) { top: 58%; }
 .resume-right-motif .motif-tick:nth-child(6) { top: 70%; }
 .resume-right-motif .motif-tick:nth-child(7) { top: 82%; }
+
+/* ── Resume page: make elements transparent so canvas shows through ── */
+html {
+  background: transparent !important;
+}
+body {
+  background: transparent !important;
+}
+main {
+  background: transparent !important;
+}
+.ftco-section {
+  background: transparent !important;
+}
+.ftco-footer {
+  background: transparent !important;
+}
+

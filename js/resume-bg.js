@@ -2,9 +2,8 @@
    Career Telemetry background canvas for resume.html
    Subtle, low-opacity, domain-relatable motion:
    faint blueprint/telemetry grid,
-   radial vignette (center stays clear for card text),
    sparse connected milestone nodes,
-   right-side amber architectural vector ribbons,
+   bracket/grid micro-markers,
    gentle scroll-linked drift + cursor-reactive spotlight glow.
    Colors: amber (#f5a623) + muted charcoal (#0a0a0a / #101012).
    pointer-events: none, z-index: 0.
@@ -23,8 +22,8 @@
   canvas.style.position = 'fixed';
   canvas.style.top = '0';
   canvas.style.left = '0';
-  canvas.style.width = '100vw';
-  canvas.style.height = '100vh';
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
   canvas.style.zIndex = '0';
   canvas.style.pointerEvents = 'none';
   document.documentElement.insertBefore(canvas, document.documentElement.firstChild);
@@ -38,8 +37,9 @@
   const nodes = [];
   const lines = [];
 
-  const AMBER = 'rgba(245, 166, 35, 0.08)';
-  const AMBER_STRONG = 'rgba(245, 166, 35, 0.18)';
+  const AMBER_BRIGHT = 'rgba(245, 166, 35, 0.30)';
+  const AMBER_SOFT = 'rgba(245, 166, 35, 0.10)';
+  const AMBER_FAINT = 'rgba(245, 166, 35, 0.05)';
   const CHARCOAL = 'rgba(10, 10, 10, 0.50)';
 
   function resize() {
@@ -57,34 +57,34 @@
     nodes.length = 0;
     lines.length = 0;
 
-    const rows = Math.max(3, Math.floor(height / 180));
-    const cols = Math.max(5, Math.floor(width / 160));
+    const rows = Math.max(3, Math.floor(height / 160));
+    const cols = Math.max(4, Math.floor(width / 150));
 
     for (let r = 0; r < rows; r++) {
       const ry = (r + 0.5) * height / rows;
       for (let c = 0; c < cols; c++) {
         const cx = (c + 0.5) * width / cols;
-        const jx = (Math.random() - 0.5) * 60;
-        const jy = (Math.random() - 0.5) * 40;
+        const jx = (Math.random() - 0.5) * 50;
         nodes.push({
           x: cx + jx,
-          y: ry + jy,
+          y: ry + jx * 0.3,
           ox: cx + jx,
-          oy: ry + jy,
-          vx: (Math.random() - 0.5) * 0.25,
-          vy: (Math.random() - 0.5) * 0.15,
-          radius: Math.random() * 3 + 1,
+          oy: ry + jx * 0.3,
+          vx: (Math.random() - 0.5) * 0.2,
+          vy: (Math.random() - 0.5) * 0.2,
+          radius: Math.random() * 2 + 1,
           phase: Math.random() * Math.PI * 2,
         });
       }
     }
 
+    // Connect nearby nodes (sparse career trajectory lines)
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
         const a = nodes[i], b = nodes[j];
         const dx = a.x - b.x, dy = a.y - b.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 140 && Math.abs(a.y - b.y) < 55) {
+        if (dist < 130 && Math.abs(a.y - b.y) < 45) {
           lines.push({ i, j, dist });
         }
       }
@@ -94,12 +94,15 @@
   function update() {
     if (paused || prefersReduced) return;
 
+    const t = Date.now() * 0.001;
+
     nodes.forEach((n) => {
+      // Slow parallax drift
       n.x += n.vx;
       n.y += n.vy;
       if (n.x < 0 || n.x > width) n.vx *= -1;
       if (n.y < 0 || n.y > height) n.vy *= -1;
-      n.rx = n.radius + Math.sin(Date.now() * 0.001 + n.phase) * 1.5;
+      n.rx = n.radius + Math.sin(t + n.phase) * 1.5;
     });
 
     nodes.forEach((n) => {
@@ -112,16 +115,16 @@
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Radial vignette spotlight centered on page — brighter at edges, dimmer at center
+    // Radial vignette spotlight centered — brighter at edges, dimmer at center
     const cx = width / 2, cy = height / 2;
     const maxRad = Math.sqrt(width * width + height * height);
-    const vignette = ctx.createRadialGradient(cx, cy, maxRad * 0.3, cx, cy, maxRad);
-    vignette.addColorStop(0, 'rgba(10, 10, 10, 0.45)');
+    const vignette = ctx.createRadialGradient(cx, cy, maxRad * 0.2, cx, cy, maxRad);
+    vignette.addColorStop(0, 'rgba(10, 10, 10, 0.50)');
     vignette.addColorStop(1, 'rgba(10, 10, 10, 0.02)');
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Draw connection lines (career trajectory)
+    // Draw connection lines (career trajectory lines)
     lines.forEach((l) => {
       const a = nodes[l.i], b = nodes[l.j];
       const dx = a.x - b.x, dy = a.y - b.y;
@@ -141,35 +144,53 @@
       const r = n.rx || n.radius;
       ctx.beginPath();
       ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = AMBER;
+      ctx.fillStyle = AMBER_BRIGHT;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(245, 166, 35, 0.20)';
+      ctx.strokeStyle = 'rgba(245, 166, 35, 0.25)';
       ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Subtle crosshair marker
+      ctx.strokeStyle = AMBER_FAINT;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(n.x - r - 3, n.y);
+      ctx.lineTo(n.x - r, n.y);
+      ctx.moveTo(n.x + r + 1, n.y);
+      ctx.lineTo(n.x + r + 4, n.y);
+      ctx.moveTo(n.x, n.y - r - 3);
+      ctx.lineTo(n.x, n.y - r);
+      ctx.moveTo(n.x, n.y + r + 1);
+      ctx.lineTo(n.x, n.y + r + 4);
       ctx.stroke();
     });
 
-    // Draw right-side amber architectural ribbons
-    const rightMargin = width - 60;
-    ctx.fillStyle = AMBER.replace('0.10', '0.12');
+    // Right-side amber architectural ribbon (replacing removed tick rail)
+    const rm = width - 50;
+    const top = height * 0.20;
+    const bottom = height * 0.80;
+
     ctx.beginPath();
-    ctx.moveTo(rightMargin, height * 0.15);
-    ctx.lineTo(rightMargin + 30, height * 0.05);
-    ctx.lineTo(rightMargin + 30, height * 0.35);
-    ctx.lineTo(rightMargin, height * 0.45);
+    ctx.moveTo(rm - 30, top);
+    ctx.lineTo(rm - 10, top + 8);
+    ctx.lineTo(rm - 10, top + 60);
+    ctx.lineTo(rm - 30, top + 68);
+    ctx.closePath();
+    ctx.fillStyle = AMBER_STRONG.replace('0.30', '0.25');
     ctx.fill();
 
     ctx.beginPath();
-    ctx.moveTo(rightMargin, height * 0.50);
-    ctx.lineTo(rightMargin + 32, height * 0.40);
-    ctx.lineTo(rightMargin + 32, height * 0.60);
-    ctx.lineTo(rightMargin, height * 0.55);
+    ctx.moveTo(rm - 30, top + 80);
+    ctx.lineTo(rm - 10, top + 88);
+    ctx.lineTo(rm - 10, top + 138);
+    ctx.lineTo(rm - 30, top + 148);
     ctx.fill();
 
     ctx.beginPath();
-    ctx.moveTo(rightMargin, height * 0.62);
-    ctx.lineTo(rightMargin + 30, height * 0.52);
-    ctx.lineTo(rightMargin + 30, height * 0.72);
-    ctx.lineTo(rightMargin, height * 0.68);
+    ctx.moveTo(rm - 30, top + 160);
+    ctx.lineTo(rm - 10, top + 168);
+    ctx.lineTo(rm - 10, top + 218);
+    ctx.lineTo(rm - 30, top + 228);
     ctx.fill();
 
     if (paused || prefersReduced) return;
