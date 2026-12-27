@@ -10043,3 +10043,257 @@ textarea.form-control {
 html, body {
   overflow-x: hidden;
 }
+
+/* ── Resume page: Stage background canvas ── */
+.resume-bg-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── Scroll progress bar ── */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: linear-gradient(90deg, #f5a623, #d98a12);
+  z-index: 1001;
+  transition: width 0.1s ease;
+}
+
+/* ── Experience control strip ── */
+.experience-controls {
+  margin-bottom: 2rem;
+}
+.control-strip {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.status-pills {
+  display: flex;
+  gap: 0.5rem;
+}
+.status-pill {
+  background: rgba(245, 166, 35, 0.1);
+  border: 1px solid rgba(245, 166, 35, 0.3);
+  color: #f5a623;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.status-pill:hover {
+  background: rgba(245, 166, 35, 0.2);
+  border-color: #f5a623;
+}
+.status-pill.active {
+  background: #f5a623;
+  color: #0b0b0d;
+  border-color: #f5a623;
+}
+.search-box input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(245, 166, 35, 0.3);
+  color: #e8e8ea;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  width: 200px;
+}
+.search-box input:focus {
+  outline: none;
+  border-color: #f5a623;
+}
+.density-toggle {
+  display: flex;
+  gap: 0.5rem;
+}
+.density-btn {
+  background: rgba(245, 166, 35, 0.1);
+  border: 1px solid rgba(245, 166, 35, 0.3);
+  color: #e8e8ea;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.density-btn:hover {
+  background: rgba(245, 166, 35, 0.2);
+  border-color: #f5a623;
+}
+.density-btn.active {
+  background: #f5a623;
+  color: #0b0b0d;
+  border-color: #f5a623;
+}
+
+/* ── Inspector modal ── */
+.resume-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  backdrop-filter: blur(4px);
+}
+.resume-modal.open {
+  display: flex;
+}
+.resume-modal-content {
+  position: relative;
+  max-width: 640px;
+  width: 90vw;
+  background: #0a0a0a;
+  border: 1px solid #f5a623;
+  border-radius: 12px;
+  box-shadow: 0 30px 60px -20px rgba(245, 166, 35, 0.3);
+}
+.resume-modal-close {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  background: transparent;
+  border: none;
+  color: #e8e8ea;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 1;
+}
+.resume-modal-close:hover {
+  color: #f5a623;
+}
+.resume-modal-body {
+  text-align: center;
+  padding: 40px 30px;
+}
+.resume-modal-date {
+  display: inline-block;
+  background: #f5a623;
+  color: #0b0b0d;
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  margin-bottom: 1rem;
+}
+.resume-modal-role {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #e8e8ea;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.2;
+}
+.resume-modal-org {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #8a8a92;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 1.5rem;
+}
+.resume-modal-desc {
+  font-size: 1rem;
+  color: #e8e8ea;
+  line-height: 1.6;
+  margin: 0;
+}
+.resume-modal-nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem 30px;
+  border-top: 1px solid rgba(245, 166, 35, 0.15);
+}
+.resume-modal-nav-btn {
+  background: rgba(245, 166, 35, 0.1);
+  border: 1px solid rgba(245, 166, 35, 0.3);
+  color: #f5a623;
+  padding: 0.5rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.resume-modal-nav-btn:hover {
+  background: #f5a623;
+  color: #0b0b0d;
+  border-color: #f5a623;
+}
+
+/* ── Index rail ── */
+.index-rail {
+  position: fixed;
+  right: 30px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.index-rail-item {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(245, 166, 35, 0.2);
+  border: 1px solid rgba(245, 166, 35, 0.3);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.index-rail-item.active {
+  background: #f5a623;
+  border-color: #f5a623;
+  width: 14px;
+  height: 14px;
+}
+.index-rail-item:hover {
+  background: rgba(245, 166, 35, 0.4);
+}
+
+/* ── Card hover & selection ── */
+.resume-wrap {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.resume-wrap:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -10px rgba(245, 166, 35, 0.2);
+}
+.resume-wrap.selected {
+  border-color: #f5a623;
+  box-shadow: 0 20px 40px -10px rgba(245, 166, 35, 0.3);
+}
+
+/* ── Compact density mode ── */
+.compact-mode .resume-wrap {
+  padding: 15px 20px;
+}
+.compact-mode .resume-wrap .date {
+  font-size: 18px;
+}
+.compact-mode .resume-wrap h2 {
+  font-size: 18px;
+}
+.compact-mode .resume-wrap .position {
+  font-size: 11px;
+}
+.compact-mode .resume-wrap p {
+  font-size: 0.9rem;
+  margin-top: 8px;
+}

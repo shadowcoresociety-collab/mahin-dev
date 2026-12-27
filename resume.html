@@ -48,6 +48,8 @@
 </div>
 </nav>
 <main id="page-content">
+<canvas id="resume-bg-canvas" class="resume-bg-canvas"></canvas>
+<div id="scroll-progress"></div>
 <section class="ftco-section ftco-no-pb" id="experience-section">
 <div class="container">
 <div class="row justify-content-center pb-5">
@@ -55,11 +57,27 @@
 <h1 class="big big-2">Experience</h1>
 <h2 class="mb-4">Fields of Experiences</h2>
 <p class="mb-4">Publishing, civic leadership, automation engineering, independent ventures, and ongoing security training.</p>
+<div class="experience-controls">
+  <div class="control-strip">
+    <div class="status-pills">
+      <button class="status-pill active" data-filter="all">All (10)</button>
+      <button class="status-pill" data-filter="present">Present</button>
+      <button class="status-pill" data-filter="ongoing">Ongoing</button>
+    </div>
+    <div class="search-box">
+      <input type="text" id="exp-search" placeholder="Search role, org, description…" />
+    </div>
+    <div class="density-toggle">
+      <button class="density-btn active" data-density="detailed">Detailed</button>
+      <button class="density-btn" data-density="compact">Compact</button>
+    </div>
+  </div>
+</div>
 </div>
 </div>
 <div class="row">
 <div class="col-md-6 col-lg-6 mb-4">
-<div class="resume-wrap ftco-animate">
+<div class="resume-wrap ftco-animate" data-index="0">
 <span class="date">2024 – Present</span>
 <h2>Publications Officer</h2>
 <span class="position">ACT Foundation Bangladesh</span>
@@ -67,7 +85,7 @@
 </div>
 </div>
 <div class="col-md-6 col-lg-6 mb-4">
-<div class="resume-wrap ftco-animate">
+<div class="resume-wrap ftco-animate" data-index="1">
 <span class="date">2023 – 2024; 2025 – Present</span>
 <h2>Institute Representative & Committee Member</h2>
 <span class="position">Volunteer for Bangladesh (Madaripur)</span>
@@ -75,7 +93,7 @@
 </div>
 </div>
 <div class="col-md-6 col-lg-6 mb-4">
-<div class="resume-wrap ftco-animate">
+<div class="resume-wrap ftco-animate" data-index="2">
 <span class="date">2025 – Present</span>
 <h2>AI Automation & Agentic Workflows Builder</h2>
 <span class="position">Self-Employed</span>
@@ -83,7 +101,7 @@
 </div>
 </div>
 <div class="col-md-6 col-lg-6 mb-4">
-<div class="resume-wrap ftco-animate">
+<div class="resume-wrap ftco-animate" data-index="3">
 <span class="date">2026 – Present</span>
 <h2>Founder & CEO</h2>
 <span class="position">ShadowCore Society</span>
@@ -91,7 +109,7 @@
 </div>
 </div>
 <div class="col-md-6 col-lg-6 mb-4">
-<div class="resume-wrap ftco-animate">
+<div class="resume-wrap ftco-animate" data-index="4">
 <span class="date">2024 – Present</span>
 <h2>Entrepreneur</h2>
 <span class="position">AlphaMaze</span>
@@ -99,7 +117,7 @@
 </div>
 </div>
 <div class="col-md-6 col-lg-6 mb-4">
-<div class="resume-wrap ftco-animate">
+<div class="resume-wrap ftco-animate" data-index="5">
 <span class="date">2026 – Present</span>
 <h2>Founder & CEO (One-Man Org)</h2>
 <span class="position">Zero to Hero</span>
@@ -107,7 +125,7 @@
 </div>
 </div>
 <div class="col-md-6 col-lg-6 mb-4">
-<div class="resume-wrap ftco-animate">
+<div class="resume-wrap ftco-animate" data-index="6">
 <span class="date">Ongoing</span>
 <h2>Web, WordPress & APK Engineering</h2>
 <span class="position">Self-Employed</span>
@@ -115,7 +133,7 @@
 </div>
 </div>
 <div class="col-md-6 col-lg-6 mb-4">
-<div class="resume-wrap ftco-animate">
+<div class="resume-wrap ftco-animate" data-index="7">
 <span class="date">Ongoing</span>
 <h2>Junior Cybersecurity Analyzer</h2>
 <span class="position">Self-Directed Training (Certification Pending)</span>
@@ -123,7 +141,7 @@
 </div>
 </div>
 <div class="col-md-6 col-lg-6 mb-4">
-<div class="resume-wrap ftco-animate">
+<div class="resume-wrap ftco-animate" data-index="8">
 <span class="date">2022 – Present</span>
 <h2>Digital Content & Branding</h2>
 <span class="position">Self-Branded</span>
@@ -131,7 +149,7 @@
 </div>
 </div>
 <div class="col-md-6 col-lg-6 mb-4">
-<div class="resume-wrap ftco-animate">
+<div class="resume-wrap ftco-animate" data-index="9">
 <span class="date">2024 – Present</span>
 <h2>Micro AI Products Builder</h2>
 <span class="position">Independent Builder</span>
@@ -141,6 +159,36 @@
 </div>
 </div>
 </section>
+
+<div id="resume-modal" class="resume-modal">
+  <div class="resume-modal-content">
+    <button class="resume-modal-close" aria-label="Close">✕</button>
+    <div class="resume-modal-body">
+      <span class="resume-modal-date"></span>
+      <h2 class="resume-modal-role"></h2>
+      <span class="resume-modal-org"></span>
+      <p class="resume-modal-desc"></p>
+    </div>
+    <div class="resume-modal-nav">
+      <button class="resume-modal-nav-btn resume-modal-prev">‹ Prev</button>
+      <button class="resume-modal-nav-btn resume-modal-next">Next ›</button>
+    </div>
+  </div>
+</div>
+
+<div id="index-rail" class="index-rail">
+  <div class="index-rail-item" data-index="0">1</div>
+  <div class="index-rail-item" data-index="1">2</div>
+  <div class="index-rail-item" data-index="2">3</div>
+  <div class="index-rail-item" data-index="3">4</div>
+  <div class="index-rail-item" data-index="4">5</div>
+  <div class="index-rail-item" data-index="5">6</div>
+  <div class="index-rail-item" data-index="6">7</div>
+  <div class="index-rail-item" data-index="7">8</div>
+  <div class="index-rail-item" data-index="8">9</div>
+  <div class="index-rail-item" data-index="9">10</div>
+</div>
+
 </main>
 <footer class="ftco-footer ftco-section">
     <div class="container">
@@ -216,5 +264,7 @@
 <script src="js/jquery.animateNumber.min.js"></script>
 <script src="js/scrollax.min.js"></script>
 <script src="js/main.js"></script>
+<script src="js/resume-bg.js"></script>
+<script src="js/resume-interactive.js"></script>
 </body>
 </html>
