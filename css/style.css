@@ -10437,3 +10437,37 @@ main {
   background: transparent !important;
 }
 
+
+/* ── Resume page: make elements transparent so canvas shows through ── */
+html {
+  background: transparent !important;
+}
+body {
+  background: transparent !important;
+}
+main {
+  background: transparent !important;
+}
+.ftco-section {
+  background: transparent !important;
+}
+.ftco-footer {
+  background: transparent !important;
+}
+
+/* ── Resume page: make elements transparent so canvas shows through ── */
+html {
+  background: transparent !important;
+}
+body {
+  background: transparent !important;
+}
+main {
+  background: transparent !important;
+}
+.ftco-section {
+  background: transparent !important;
+}
+.ftco-footer {
+  background: transparent !important;
+}
