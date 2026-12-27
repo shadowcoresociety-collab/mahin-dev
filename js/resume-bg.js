@@ -336,8 +336,6 @@
       ctx.fill(rp.path);
 
       // Inner highlight
-      ctx.beginPath();
-      ctx.moveTo(rp.path);
       ctx.strokeStyle = 'rgba(255, 209, 115, 0.35)';
       ctx.lineWidth = 1;
       ctx.stroke(rp.path);
