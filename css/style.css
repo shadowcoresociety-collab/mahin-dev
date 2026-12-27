@@ -10039,7 +10039,7 @@ textarea.form-control {
   z-index: 1;
 }
 
-/* Prevent any sub-pixel horizontal overflow on body */
-body {
+/* Prevent any sub-pixel horizontal overflow on page content */
+html, body {
   overflow-x: hidden;
 }
