@@ -10749,13 +10749,13 @@ html, body {
 /* ── Custom Vector Background: Right-edge ribbons canvas support ── */
 /* Ensure canvas is behind content but above dark body */
 .resume-bg-canvas {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  pointer-events: none !important;
-  z-index: 0 !important;
-  opacity: 1 !important;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 1;
 }
 
 /* High-contrast dark cards so canvas art breathes around gaps without hurting readability */

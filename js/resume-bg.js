@@ -19,6 +19,7 @@
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let mouseX = 0, mouseY = 0;
   let scrollY = 0;
+  let now = 0;
 
   const COLORS = {
     AMBER: 'rgba(245, 166, 35, 0.10)',
@@ -228,7 +229,7 @@
   function update() {
     if (paused || prefersReduced) return;
 
-    const now = Date.now() * 0.001;
+    now = Date.now() * 0.001;
 
     // Update spline pulses
     splines.forEach((s) => {
