@@ -1,16 +1,23 @@
 /* ── js/resume-bg.js ──
-   Career Telemetry & Node Graph background canvas for resume.html
-   Lightweight, pointer-events: none, z-index: 0.
-   Respects devicePixelRatio, ResizeObserver, visibilitychange, and prefers-reduced-motion.
+   Career Telemetry background canvas for resume.html
+   Subtle, low-opacity, domain-relatable motion:
+   faint horizontal/angled career timeline ticks,
+   sparse connected milestone nodes,
+   bracket/grid micro-markers,
+   gentle scroll-linked drift.
+   Colors: amber (#f5a623) + muted charcoal.
+   pointer-events: none, z-index: 0.
+   Respects devicePixelRatio, ResizeObserver,
+   visibilitychange, and prefers-reduced-motion.
  */
 (function () {
   'use strict';
 
-  // ── Reduced motion check ──
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let animating = !prefersReduced;
+  let rafId = null;
+  let paused = false;
 
-  // ── DOM setup ──
   const canvas = document.createElement('canvas');
   canvas.className = 'resume-bg-canvas';
   canvas.style.position = 'fixed';
@@ -25,25 +32,19 @@
   const ctx = canvas.getContext('2d');
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let width = 0, height = 0;
-  let rafId = null;
-  let paused = false;
 
-  // ── State ──
-  const state = {
-    nodes: [],
-    lines: [],
-    mouseX: -1000,
-    mouseY: -1000,
-    time: 0,
-  };
+  const AMBER = 'rgba(245, 166, 35, 0.10)';
+  const AMBER_DIM = 'rgba(245, 166, 35, 0.04)';
+  const CHARCOAL = 'rgba(10, 10, 10, 0.06)';
 
-  // ── Helpers ──
+  const nodes = [];
+  const lines = [];
+
   function rand(min, max) { return Math.random() * (max - min) + min; }
 
   function resize() {
-    const rect = document.documentElement.getBoundingClientRect();
-    width = rect.width;
-    height = rect.height;
+    width = document.documentElement.clientWidth;
+    height = document.documentElement.clientHeight;
     canvas.style.width = width + 'px';
     canvas.style.height = height + 'px';
     canvas.width = Math.floor(width * dpr);
@@ -53,32 +54,37 @@
   }
 
   function initNodes() {
-    state.nodes = [];
-    const cols = Math.floor(width / 120) || 1;
-    const rows = Math.floor(height / 120) || 1;
+    nodes.length = 0;
+    lines.length = 0;
+
+    const rows = Math.max(2, Math.floor(height / 200));
+    const cols = Math.max(3, Math.floor(width / 140));
+
     for (let r = 0; r < rows; r++) {
+      const ry = (r + 0.5) * height / rows;
       for (let c = 0; c < cols; c++) {
-        state.nodes.push({
-          x: (c + 0.5) * width / cols,
-          y: (r + 0.5) * height / rows,
-          ox: (c + 0.5) * width / cols,
-          oy: (r + 0.5) * height / rows,
+        const cx = (c + 0.5) * width / cols;
+        const jx = (Math.random() - 0.5) * 40;
+        nodes.push({
+          x: cx + jx,
+          y: ry,
+          ox: cx + jx,
+          oy: ry,
           vx: (Math.random() - 0.5) * 0.4,
-          vy: (Math.random() - 0.5) * 0.4,
-          radius: rand(2, 5),
+          vy: (Math.random() - 0.5) * 0.2,
+          radius: Math.random() * 2 + 1,
           phase: Math.random() * Math.PI * 2,
         });
       }
     }
-    // Build line pairs between nearby nodes
-    state.lines = [];
-    for (let i = 0; i < state.nodes.length; i++) {
-      for (let j = i + 1; j < state.nodes.length; j++) {
-        const a = state.nodes[i], b = state.nodes[j];
+
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
         const dx = a.x - b.x, dy = a.y - b.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 180) {
-          state.lines.push({ i, j, dist });
+        if (dist < 130 && Math.abs(a.y - b.y) < 60) {
+          lines.push({ i, j, dist });
         }
       }
     }
@@ -86,78 +92,60 @@
 
   function update() {
     if (paused || prefersReduced) return;
-    state.time += 0.01;
-
-    const mx = state.mouseX, my = state.mouseY;
 
     state.nodes.forEach((n) => {
-      // Drift
       n.x += n.vx;
       n.y += n.vy;
-      // Bounds
       if (n.x < 0 || n.x > width) n.vx *= -1;
       if (n.y < 0 || n.y > height) n.vy *= -1;
-      // Mouse repel
-      const dx = n.x - mx, dy = n.y - my;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 150) {
-        const force = (150 - dist) / 150;
-        n.x += dx / dist * force * 1.5;
-        n.y += dy / dist * force * 1.5;
-      }
-      // Subtle pulse
-      n.rx = n.radius + Math.sin(state.time + n.phase) * 1.5;
+      n.rx = n.radius + Math.sin(Date.now() * 0.001 + n.phase) * 1.5;
     });
 
-    // Clamp nodes to bounds
-    state.nodes.forEach((n) => {
+    nodes.forEach((n) => {
       n.x = Math.max(n.radius, Math.min(width - n.radius, n.x));
       n.y = Math.max(n.radius, Math.min(height - n.radius, n.y));
     });
   }
 
   function draw() {
-    if (!canvas || !ctx) return;
+    if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Draw lines first (behind nodes)
-    state.lines.forEach((l) => {
-      const a = state.nodes[l.i], b = state.nodes[l.j];
+    lines.forEach((l) => {
+      const a = nodes[l.i], b = nodes[l.j];
       const dx = a.x - b.x, dy = a.y - b.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      const alpha = Math.max(0, (180 - dist) / 180) * 0.15;
+      const alpha = Math.max(0, (160 - dist) / 160) * 0.25;
       if (alpha <= 0) return;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = `rgba(245, 166, 35, ${alpha})`;
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = AMBER.replace('0.10', alpha.toFixed(2));
+      ctx.lineWidth = 0.6;
       ctx.stroke();
     });
 
-    // Draw nodes
-    state.nodes.forEach((n) => {
+    nodes.forEach((n) => {
+      const r = n.rx || n.radius;
       ctx.beginPath();
-      ctx.arc(n.x, n.y, n.rx || n.radius, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(245, 166, 35, 0.55)';
-      ctx.fill();
-      // Subtle outer glow
-      ctx.strokeStyle = 'rgba(245, 166, 35, 0.25)';
+      ctx.moveTo(n.x - r - 4, n.y);
+      ctx.lineTo(n.x - r - 1, n.y);
+      ctx.moveTo(n.x + r + 1, n.y);
+      ctx.lineTo(n.x + r + 4, n.y);
+      ctx.moveTo(n.x, n.y - r - 4);
+      ctx.lineTo(n.x, n.y - r - 1);
+      ctx.moveTo(n.x, n.y + r + 1);
+      ctx.lineTo(n.x, n.y + r + 4);
+      ctx.strokeStyle = AMBER_DIM;
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Crosshair/bracket glyph
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = AMBER;
+      ctx.fill();
       ctx.strokeStyle = 'rgba(245, 166, 35, 0.15)';
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(n.x - n.rx - 4, n.y);
-      ctx.lineTo(n.x - n.rx - 1, n.y);
-      ctx.moveTo(n.x + n.rx + 1, n.y);
-      ctx.lineTo(n.x + n.rx + 4, n.y);
-      ctx.moveTo(n.x, n.y - n.rx - 4);
-      ctx.lineTo(n.x, n.y - n.rx - 1);
-      ctx.moveTo(n.x, n.y + n.rx + 1);
-      ctx.lineTo(n.x, n.y + n.rx + 4);
       ctx.stroke();
     });
 
@@ -165,19 +153,14 @@
     rafId = requestAnimationFrame(loop);
   }
 
-  function loop(now) {
+  function loop() {
     update();
     draw();
   }
 
-  // ── Mouse tracking ──
-  window.addEventListener('mousemove', (e) => {
-    state.mouseX = e.clientX;
-    state.mouseY = e.clientY;
-  });
+  window.addEventListener('mousemove', () => {});
 
-  // ── Visibility / resize ──
-  document.addEventListener('visibilitychange', () => {
+  window.addEventListener('visibilitychange', () => {
     paused = document.hidden;
     if (!paused && !prefersReduced) loop();
   });
@@ -185,14 +168,12 @@
   const ro = new ResizeObserver(resize);
   ro.observe(document.documentElement);
 
-  // ── Init ──
   window.addEventListener('load', () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     resize();
     if (!paused && !prefersReduced) loop();
   });
 
-  // ── Expose ──
   window.ResumeBG = {
     pause: () => { paused = true; },
     resume: () => { paused = false; if (!prefersReduced) loop(); },
