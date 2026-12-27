@@ -10373,3 +10373,375 @@ html, body {
 
 /* ── Resume page: make elements transparent so canvas shows through ── */
 }
+
+/* ── Resume page: Scroll progress bar ── */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: #f5a623;
+  z-index: 9999;
+  transition: width 0.1s ease;
+}
+
+/* ── Resume page: Inspector modal ── */
+.resume-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: rgba(10, 10, 10, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  backdrop-filter: blur(4px);
+}
+.resume-modal.open {
+  display: flex;
+}
+.resume-modal-content {
+  position: relative;
+  max-width: 700px;
+  width: 90vw;
+  background: #0a0a0a;
+  border: 1px solid #f5a623;
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 30px 60px -20px rgba(245, 166, 35, 0.3);
+}
+.resume-modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.resume-modal-close:hover {
+  color: #f5a623;
+}
+.resume-modal-date {
+  display: inline-block;
+  background: #f5a623;
+  color: #0a0a0a;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.resume-modal-role {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #e8e8ea;
+  margin-bottom: 0.5rem;
+}
+.resume-modal-org {
+  font-size: 1rem;
+  color: #f5a623;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 1.5rem;
+}
+.resume-modal-desc {
+  font-size: 1rem;
+  color: #e8e8ea;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+.resume-modal-nav {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(245, 166, 35, 0.2);
+}
+.resume-modal-nav-btn {
+  background: rgba(245, 166, 35, 0.1);
+  border: 1px solid #f5a623;
+  color: #f5a623;
+  padding: 0.5rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.resume-modal-nav-btn:hover {
+  background: #f5a623;
+  color: #0a0a0a;
+}
+
+/* Card selection highlight */
+.resume-wrap.selected {
+  border-color: #f5a623;
+  box-shadow: 0 0 20px rgba(245, 166, 35, 0.3);
+}
+
+/* Ensure fullscreen sections don't clip cards */
+.fs-active .stage-frame,
+.fs-active .stage-content {
+  overflow: visible !important;
+}
+
+/* Override: keep Expand buttons visible */
+.fs-01, .fs-02, .fs-03, .fs-04, .fs-05, .fs-06 {
+  z-index: 10 !important;
+}
+
+/* ── Resume page: Scroll progress bar ── */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: #f5a623;
+  z-index: 9999;
+  transition: width 0.1s ease;
+}
+
+/* ── Resume page: Inspector modal ── */
+.resume-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: rgba(0, 0, 0, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  backdrop-filter: blur(4px);
+}
+.resume-modal.open {
+  display: flex;
+}
+.resume-modal-content {
+  position: relative;
+  max-width: 700px;
+  width: 90vw;
+  background: #0a0a0a;
+  border: 1px solid #f5a623;
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 30px 60px -20px rgba(245, 166, 35, 0.3);
+}
+.resume-modal-close {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  background: transparent;
+  border: none;
+  color: #e8e8ea;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.resume-modal-close:hover {
+  color: #f5a623;
+}
+.resume-modal-body {
+  text-align: center;
+  padding: 30px;
+}
+.resume-modal-date {
+  display: inline-block;
+  background: #f5a623;
+  color: #0a0a0a;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.resume-modal-role {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #e8e8ea;
+  margin-bottom: 0.5rem;
+}
+.resume-modal-org {
+  font-size: 1rem;
+  color: #f5a623;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 1.5rem;
+}
+.resume-modal-desc {
+  font-size: 1rem;
+  color: #e8e8ea;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+.resume-modal-nav {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(245, 166, 35, 0.2);
+}
+.resume-modal-nav-btn {
+  background: rgba(245, 166, 35, 0.1);
+  border: 1px solid #f5a623;
+  color: #f5a623;
+  padding: 0.5rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.resume-modal-nav-btn:hover {
+  background: #f5a623;
+  color: #0a0a0a;
+}
+
+.resume-wrap {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.resume-wrap:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -10px rgba(245, 166, 35, 0.2);
+}
+.resume-wrap.selected {
+  border-color: #f5a623;
+  box-shadow: 0 20px 40px -10px rgba(245, 166, 35, 0.3);
+}
+
+.fs-active .stage-frame,
+.fs-active .stage-content {
+  overflow: visible !important;
+}
+.fs-01, .fs-02, .fs-03, .fs-04, .fs-05, .fs-06 {
+  z-index: 10 !important;
+}
+/* ── Resume page: Scroll progress bar ── */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: #f5a623;
+  z-index: 9999;
+  transition: width 0.1s ease;
+}
+
+/* ── Resume page: Inspector modal ── */
+.resume-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: rgba(0, 0, 0, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  backdrop-filter: blur(4px);
+}
+.resume-modal.open {
+  display: flex;
+}
+.resume-modal-content {
+  position: relative;
+  max-width: 700px;
+  width: 90vw;
+  background: #0a0a0a;
+  border: 1px solid #f5a623;
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 30px 60px -20px rgba(245, 166, 35, 0.3);
+}
+.resume-modal-close {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  background: transparent;
+  border: none;
+  color: #e8e8ea;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.resume-modal-close:hover {
+  color: #f5a623;
+}
+.resume-modal-body {
+  text-align: center;
+  padding: 30px;
+}
+.resume-modal-date {
+  display: inline-block;
+  background: #f5a623;
+  color: #0a0a0a;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.resume-modal-role {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #e8e8ea;
+  margin-bottom: 0.5rem;
+}
+.resume-modal-org {
+  font-size: 1rem;
+  color: #f5a623;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 1.5rem;
+}
+.resume-modal-desc {
+  font-size: 1rem;
+  color: #e8e8ea;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+.resume-modal-nav {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(245, 166, 35, 0.2);
+}
+.resume-modal-nav-btn {
+  background: rgba(245, 166, 35, 0.1);
+  border: 1px solid #f5a623;
+  color: #f5a623;
+  padding: 0.5rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.resume-modal-nav-btn:hover {
+  background: #f5a623;
+  color: #0a0a0a;
+}
+
+.resume-wrap {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.resume-wrap:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -10px rgba(245, 166, 35, 0.2);
+}
+.resume-wrap.selected {
+  border-color: #f5a623;
+  box-shadow: 0 20px 40px -10px rgba(245, 166, 35, 0.3);
+}
+
+.fs-active .stage-frame,
+.fs-active .stage-content {
+  overflow: visible !important;
+}
+.fs-01, .fs-02, .fs-03, .fs-04, .fs-05, .fs-06 {
+  z-index: 10 !important;
+}
