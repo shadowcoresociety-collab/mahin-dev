@@ -10021,3 +10021,20 @@ textarea.form-control {
 .cert-hidden {
   display: none !important;
 }
+
+/* Experience section watermark — subtle, non-overlapping */
+#experience-section .big.big-2 {
+  position: relative;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+  font-size: 8rem;
+  line-height: 1;
+  color: rgba(245, 166, 35, 0.08);
+  margin: 0 0 -1rem 0;
+  user-select: none;
+}
+#experience-section .heading-section {
+  position: relative;
+  z-index: 1;
+}
