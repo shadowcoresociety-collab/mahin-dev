@@ -10046,6 +10046,7 @@ html {
   overflow-y: auto;
   height: auto;
   background-color: #0a0a0a !important;
+  scrollbar-width: none; /* Firefox: hide scrollbar but allow scrolling */
 }
 body {
   overflow-x: clip;
@@ -10053,6 +10054,11 @@ body {
   height: auto;
   min-height: 100vh;
   background-color: #0a0a0a !important;
+  scrollbar-width: none; /* Firefox: hide scrollbar but allow scrolling */
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome/Safari: hide scrollbar but allow scrolling */
 }
 
 /* ── Resume page: Stage background canvas ── */
