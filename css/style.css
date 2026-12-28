@@ -10040,6 +10040,10 @@ textarea.form-control {
   z-index: 1;
 }
 
+#experience-section > .container > .row {
+  overflow-x: hidden;
+}
+
 /* Prevent any sub-pixel horizontal overflow on page content */
 html {
   overflow-x: clip;
