@@ -10046,14 +10046,14 @@ textarea.form-control {
 
 /* Prevent any sub-pixel horizontal overflow on page content */
 html {
-  overflow-x: clip;
+  overflow-x: hidden;
   overflow-y: auto;
   height: auto;
   background-color: #0a0a0a !important;
   scrollbar-width: none; /* Firefox: hide scrollbar but allow scrolling */
 }
 body {
-  overflow-x: clip;
+  overflow-x: hidden;
   overflow-y: auto;
   height: auto;
   min-height: 100vh;
