@@ -16,7 +16,7 @@
   let rafId = null;
   let paused = false;
   let width = 0, height = 0;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   let mouseX = 0, mouseY = 0;
   let scrollY = 0;
   let now = 0;
@@ -432,7 +432,7 @@
   ro.observe(document.documentElement);
 
   function init() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     resize();
     if (!paused && !prefersReduced) loop();
   }
