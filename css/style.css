@@ -10042,7 +10042,7 @@ textarea.form-control {
 
 /* Prevent any sub-pixel horizontal overflow on page content */
 html, body {
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 /* ── Resume page: Stage background canvas ── */
