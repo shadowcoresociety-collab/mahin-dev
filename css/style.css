@@ -10041,8 +10041,18 @@ textarea.form-control {
 }
 
 /* Prevent any sub-pixel horizontal overflow on page content */
-html, body {
-  overflow: hidden;
+html {
+  overflow-x: clip;
+  overflow-y: auto;
+  height: auto;
+  background-color: #0a0a0a !important;
+}
+body {
+  overflow-x: clip;
+  overflow-y: auto;
+  height: auto;
+  min-height: 100vh;
+  background-color: #0a0a0a !important;
 }
 
 /* ── Resume page: Stage background canvas ── */
