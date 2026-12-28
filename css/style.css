@@ -10031,7 +10031,7 @@ textarea.form-control {
   z-index: 0;
   font-size: 8rem;
   line-height: 1;
-  color: rgba(245, 166, 35, 0.08);
+  color: rgba(245, 166, 35, 0.06);
   margin: 0 0 -1rem 0;
   user-select: none;
 }
@@ -10963,4 +10963,23 @@ html, body {
   display: flex;
   flex-direction: column;
   height: 100%;
+}
+
+/* ── Header & subtitle layout polish ── */
+#experience-section .heading-section h2 {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (min-width: 992px) {
+  #experience-section .heading-section h2 {
+    white-space: nowrap !important;
+    font-size: clamp(2rem, 3.6vw, 3rem) !important;
+  }
+}
+#experience-section .heading-section p {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
 }
