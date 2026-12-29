@@ -8875,11 +8875,24 @@ h1, h2, h3, h4, h5,
 
 .progress-wrap {
   width: 100%;
-  margin-bottom: 30px; }
+  margin-bottom: 30px;
+  display: flex;
+  flex-direction: column; }
+  .progress-wrap > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline; }
   .progress-wrap h3 {
     font-size: 20px;
-    margin-bottom: 10px;
-    font-weight: 500; }
+    margin: 0;
+    font-weight: 500;
+    min-width: 0; }
+  .progress-wrap .progress-percent {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 600;
+    color: #f5a623; }
 
 .progress {
   height: 10px;
@@ -8918,12 +8931,7 @@ h1, h2, h3, h4, h5,
     border-radius: 2px;
     opacity: 0; }
   .progress-bar span {
-    position: absolute;
-    top: -38px;
-    right: 0;
-    font-size: 20px;
-    font-weight: 400;
-    color: #fff; }
+    display: none; }
 
 .ftco-hireme {
   background: #ffbd39;
@@ -10035,9 +10043,33 @@ textarea.form-control {
   margin: 0 0 -1rem 0;
   user-select: none;
 }
+#skills .big.big-2 {
+  position: relative;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+  font-size: 8rem;
+  line-height: 1;
+  color: rgba(245, 166, 35, 0.07);
+  margin: 0 0 -1rem 0;
+  user-select: none;
+}
 #experience-section .heading-section {
   position: relative;
   z-index: 1;
+}
+#skills .heading-section {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+#skills .heading-section h2 {
+  margin: 0 auto;
+}
+#skills .heading-section p {
+  max-width: 820px;
+  margin: 10px auto 0;
+  text-align: center;
 }
 
 #experience-section > .container > .row {
