@@ -373,8 +373,10 @@ carousel();
 		requestAnimationFrame(step);
 	}
 
-	heroTyping();
-	skillGraphs();
+	$(document).ready(function() {
+	    heroTyping();
+	    skillGraphs();
+	});
 
 	var contentWayPoint = function() {
 		var i = 0;
