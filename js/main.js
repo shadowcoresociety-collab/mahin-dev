@@ -244,21 +244,44 @@ carousel();
 		var $els = $('.typewriter-item');
 		if ($els.length === 0) return;
 		var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var phrases = $els.map(function() { return $(this).data('typewriter-text'); }).get();
+		var idx = 0;
+		var charIdx = 0;
+		var isDeleting = false;
+		var $active = $els.eq(idx);
+
 		if (reduceMotion) {
-			$els.first().addClass('active').css('opacity', 1).css('visibility', 'visible');
+			$active.text(phrases[0]).css('opacity', 1).css('visibility', 'visible');
 			return;
 		}
-		var idx = 0;
-		var total = $els.length;
-		$els.first().addClass('active').css('opacity', 1).css('visibility', 'visible');
-		setInterval(function() {
-			var current = $els.eq(idx);
-			var nextIdx = (idx + 1) % total;
-			var next = $els.eq(nextIdx);
-			current.removeClass('active').css('opacity', 0).css('visibility', 'hidden');
-			next.addClass('active').css('opacity', 1).css('visibility', 'visible');
-			idx = nextIdx;
-		}, 2500);
+
+		function type() {
+			var currentPhrase = phrases[idx];
+			if (isDeleting) {
+				$active.text(currentPhrase.substring(0, charIdx - 1));
+				charIdx--;
+			} else {
+				$active.text(currentPhrase.substring(0, charIdx + 1));
+				charIdx++;
+			}
+
+			var typingSpeed = isDeleting ? 35 : 65;
+
+			if (!isDeleting && charIdx === currentPhrase.length) {
+				typingSpeed = 1400; // hold
+				isDeleting = true;
+			} else if (isDeleting && charIdx === 0) {
+				isDeleting = false;
+				idx = (idx + 1) % phrases.length;
+				$active = $els.eq(idx);
+				typingSpeed = 350; // pause before next phrase
+			}
+
+			setTimeout(type, typingSpeed);
+		}
+
+		$active.css('opacity', 1).css('visibility', 'visible');
+		setTimeout(type, 800);
 	};
 
 	// Mahin: skill graph multi-stage animation (blink -> full 100% -> unfull 0% -> destination mark)
