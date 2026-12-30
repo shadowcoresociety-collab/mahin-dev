@@ -8397,30 +8397,35 @@ h1, h2, h3, h4, h5,
   font-size: 16px;
   z-index: 1;
   color: rgba(0, 0, 0, 0.3); }
-/* ── Hero Nameplate ── */
-.hero-nameplate-container {
-  position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
-  z-index: 10;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.hero-nameplate {
+/* ── Hero Nameplate Rail ── */
+.hero-nameplate-rail {
+  width: 100%;
+  height: 22px;
   background: #f5a623;
-  color: #0a0a0a;
-  padding: 0.6rem 1.25rem;
-  border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(245, 166, 35, 0.35);
+  position: relative;
+  z-index: 5;
 }
 
-.hero-nameplate-text {
+.hero-nameplate-rail-inner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+.hero-rail-name {
+  background: #ffffff;
+  color: #0a0a0a;
   font-family: 'Poppins', sans-serif;
   font-weight: 700;
-  font-size: 1.125rem;
-  letter-spacing: 0.06em;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
   margin: 0;
+  padding: 0 1.5rem;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  text-transform: uppercase;
 }
 
 /* ── Hero Typing Animation ── */
@@ -9785,22 +9790,6 @@ textarea.form-control {
   z-index: 1; }
 .one-third.js-fullheight.hero-float {
   height: 750px !important; }
-.hero-cloud-badge {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 16px 28px 18px 28px;
-  background: rgba(12, 12, 12, 0.6);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 189, 57, 0.35);
-  border-radius: 50px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-  margin-top: 12px;
-  text-align: center;
-  position: relative;
-  z-index: 1; }
 .owl-carousel.home-slider .owl-stage-outer {
   overflow: visible !important;
   height: auto !important; }
