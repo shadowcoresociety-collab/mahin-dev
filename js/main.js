@@ -244,7 +244,7 @@ carousel();
 		var $els = $('.typewriter-item');
 		if ($els.length === 0) return;
 		var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		var phrases = $els.map(function() { return $(this).data('typewriter-text'); }).get();
+		var phrases = $els.map(function() { return $(this).attr('data-typewriter-text'); }).get();
 		var idx = 0;
 		var charIdx = 0;
 		var isDeleting = false;
