@@ -155,30 +155,7 @@ carousel();
 					sd = $('.js-scroll-wrap');
 
 			if (st > 150) {
-				if ( !navbar.hasClass('scrolled') ) {
-					navbar.addClass('scrolled');	
-				}
-			} 
-			if (st < 150) {
-				if ( navbar.hasClass('scrolled') ) {
-					navbar.removeClass('scrolled sleep');
-				}
-			} 
-			if ( st > 350 ) {
-				if ( !navbar.hasClass('awake') ) {
-					navbar.addClass('awake');
-				}
-				if(sd.length > 0) {
-					sd.removeClass('sleep');
-				}
-			}
-			if ( st < 350 ) {
-				if ( !navbar.hasClass('awake') ) {
-					navbar.addClass('awake');
-				}
-				if(sd.length > 0) {
-					sd.removeClass('sleep');
-				}
+				// Navbar stays fixed at top - no scroll-based hiding
 			}
 		});
 	};
@@ -264,39 +241,24 @@ carousel();
 	// Mahin: hero typewriter effect cycling through core domains
 	// (idempotent: guarded by data attribute; respects prefers-reduced-motion)
 	var heroTyping = function() {
-		var lines = ["SaaS Building", "Automation Development", "Cybersecurity", "Agentic Workflow"];
+		var $els = $('.typewriter-text');
+		if ($els.length === 0) return;
 		var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		$('.typewriter-text').each(function() {
-			var $el = $(this);
-			if ($el.attr('data-typewriter-initialized') === '1') return;
-			$el.attr('data-typewriter-initialized', '1');
-			if (reduceMotion) { $el.text(lines[0]); return; }
-			var ci = 0;
-			var i = 0;
-			var dir = 1;
-			tick();
-			function tick() {
-				var cur = lines[ci];
-				if (dir === 1) {
-					i++;
-					$el.text(cur.slice(0, i));
-					if (i > cur.length) {
-						dir = -1;
-						setTimeout(tick, 1500);
-						return;
-					}
-				} else {
-					i--;
-					$el.text(cur.slice(0, i));
-					if (i < 0) {
-						ci = (ci + 1) % lines.length;
-						i = 0;
-						dir = 1;
-					}
-				}
-				setTimeout(tick, dir === 1 ? 70 : 40);
-			}
-		});
+		if (reduceMotion) {
+			$els.first().addClass('active').css('opacity', 1).css('visibility', 'visible');
+			return;
+		}
+		var idx = 0;
+		var total = $els.length;
+		$els.first().addClass('active').css('opacity', 1).show();
+		setInterval(function() {
+			var current = $els.eq(idx);
+			var nextIdx = (idx + 1) % total;
+			var next = $els.eq(nextIdx);
+			current.removeClass('active').css('opacity', 0).css('visibility', 'hidden');
+			next.addClass('active').css('opacity', 1).css('visibility', 'visible');
+			idx = nextIdx;
+		}, 3500);
 	};
 
 	// Mahin: skill graph multi-stage animation (blink -> full 100% -> unfull 0% -> destination mark)

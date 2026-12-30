@@ -8397,7 +8397,51 @@ h1, h2, h3, h4, h5,
   font-size: 16px;
   z-index: 1;
   color: rgba(0, 0, 0, 0.3); }
-  @media (max-width: 1199.98px) {
+/* ── Hero Nameplate ── */
+.hero-nameplate-container {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hero-nameplate {
+  background: #f5a623;
+  color: #0a0a0a;
+  padding: 0.6rem 1.25rem;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(245, 166, 35, 0.35);
+}
+
+.hero-nameplate-text {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+/* ── Hero Typing Animation ── */
+#experience-section .heading-section h2.mb-4.typewriter-text,
+#skills .heading-section h2.mb-4.typewriter-text {
+  opacity: 0;
+  visibility: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transition: opacity 0.35s ease;
+}
+
+#experience-section .heading-section h2.mb-4.typewriter-text.active,
+#skills .heading-section h2.mb-4.typewriter-text.active {
+  opacity: 1;
+  visibility: visible;
+  position: relative;
+}
+@media (max-width: 1199.98px) {
     .hero h3.vr {
       opacity: 0;
       display: none; } }
