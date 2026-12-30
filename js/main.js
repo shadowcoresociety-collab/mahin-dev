@@ -241,7 +241,7 @@ carousel();
 	// Mahin: hero typewriter effect cycling through core domains
 	// (idempotent: guarded by data attribute; respects prefers-reduced-motion)
 	var heroTyping = function() {
-		var $els = $('.typewriter-text');
+		var $els = $('.typewriter-item');
 		if ($els.length === 0) return;
 		var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		if (reduceMotion) {
@@ -250,7 +250,7 @@ carousel();
 		}
 		var idx = 0;
 		var total = $els.length;
-		$els.first().addClass('active').css('opacity', 1).show();
+		$els.first().addClass('active').css('opacity', 1).css('visibility', 'visible');
 		setInterval(function() {
 			var current = $els.eq(idx);
 			var nextIdx = (idx + 1) % total;
@@ -258,7 +258,7 @@ carousel();
 			current.removeClass('active').css('opacity', 0).css('visibility', 'hidden');
 			next.addClass('active').css('opacity', 1).css('visibility', 'visible');
 			idx = nextIdx;
-		}, 3500);
+		}, 2500);
 	};
 
 	// Mahin: skill graph multi-stage animation (blink -> full 100% -> unfull 0% -> destination mark)
