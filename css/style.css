@@ -3427,7 +3427,14 @@ input[type="button"].btn-block {
   display: block; }
 
 .navbar {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9990;
+  background: rgba(10, 10, 10, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(245, 166, 35, 0.14);
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
@@ -10083,6 +10090,7 @@ html {
   height: auto;
   background-color: #0a0a0a !important;
   scrollbar-width: none; /* Firefox: hide scrollbar but allow scrolling */
+  scroll-padding-top: 76px;
 }
 body {
   overflow-x: hidden;
@@ -10091,6 +10099,7 @@ body {
   min-height: 100vh;
   background-color: #0a0a0a !important;
   scrollbar-width: none; /* Firefox: hide scrollbar but allow scrolling */
+  padding-top: 76px;
 }
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
