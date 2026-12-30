@@ -8399,6 +8399,9 @@ h1, h2, h3, h4, h5,
   color: rgba(0, 0, 0, 0.3); }
 .hero {
   position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 /* ── Hero Nameplate Rail ── */
