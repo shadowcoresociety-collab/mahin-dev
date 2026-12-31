@@ -25,14 +25,15 @@
     var currentStage = 0; // 0=resting, 1=press, 2=lines, 3=notice
     var marqueeStarted = false;
 
-    // Flush dock: position rail exactly at portrait bottom edge, clamped within hero
+    // Flush dock: set portrait height to fill hero minus rail, then dock rail flush
     function flushDock() {
-        var pRect = portrait.getBoundingClientRect();
         var hRect = hero.getBoundingClientRect();
-        // Calculate rail top relative to hero, clamped so rail stays within hero
-        var railTop = Math.max(0, pRect.bottom - hRect.top);
-        var maxRailTop = hRect.height - rail.offsetHeight; // don't go past hero bottom
-        railTop = Math.min(railTop, maxRailTop);
+        var railHeight = rail.offsetHeight || 48;
+        // Set portrait height to fill hero minus rail height
+        var portraitTargetHeight = hRect.height - railHeight;
+        portrait.style.height = portraitTargetHeight + 'px';
+        // Position rail at portrait bottom (flush)
+        var railTop = portraitTargetHeight;
         rail.style.top = railTop + 'px';
         rail.style.bottom = 'auto';
     }
