@@ -29,9 +29,10 @@
     function flushDock() {
         var hRect = hero.getBoundingClientRect();
         var railHeight = rail.offsetHeight || 48;
-        // Set portrait height to fill hero minus rail height
+        // Set portrait height to fill hero minus rail height (with !important to override CSS)
         var portraitTargetHeight = hRect.height - railHeight;
-        portrait.style.height = portraitTargetHeight + 'px';
+        portrait.style.setProperty('height', portraitTargetHeight + 'px', 'important');
+        portrait.style.setProperty('max-height', 'none', 'important');
         // Position rail at portrait bottom (flush)
         var railTop = portraitTargetHeight;
         rail.style.top = railTop + 'px';
