@@ -45,18 +45,7 @@
         var railTop = portraitTargetHeight;
         rail.style.top = railTop + 'px';
         rail.style.bottom = 'auto';
-        rail.style.left = (pRect.left - gap) + 'px';
-
-        // Force rail width = portrait width + 2*gap (amber flanking on both sides)
-        var portraitWidth = pRect.width;
-        var gap = Math.max(20, Math.min(4 * window.innerWidth / 100, 64));
-        var railWidth = portraitWidth + 2 * gap;
-        rail.style.setProperty('width', railWidth + 'px', 'important');
-
-        // Center #hero-rail-name plate under the portrait cutout
-        var capWidth = Math.max(36, Math.min(4 * window.innerWidth / 100, 110));
-        var targetPlateWidth = Math.min(Math.max(portraitWidth - 2 * capWidth, 340), rRect.width);
-        railName.style.setProperty('width', targetPlateWidth + 'px', 'important');
+        rail.style.left = '0';
     }
 
     // Throttled scroll handler using requestAnimationFrame

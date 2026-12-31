@@ -8406,19 +8406,18 @@ h1, h2, h3, h4, h5,
   overflow: hidden;
 }
 
-/* ── Hero Nameplate Rail ── */
 .hero-nameplate-rail {
   background: #f5a623; /* Amber rail matching portrait width */
   height: 48px;
   position: absolute;
   bottom: 0;
   left: 0;
+  right: 0;
   z-index: 5;
   overflow: hidden;
   margin-top: -1px;
   display: flex;
   justify-content: center;
-}
 
 .hero-rail-left,
 .hero-rail-right {
