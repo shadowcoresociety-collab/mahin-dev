@@ -41,6 +41,7 @@
             portrait.style.setProperty('max-height', 'none', 'important');
             rail.style.top = 'auto';
             rail.style.bottom = '0';
+            rail.style.left = pRect.left + 'px';
         } else {
             // On desktop: portrait fills hero minus rail, rail flush with portrait bottom
             var railHeight = rail.offsetHeight || 48;
@@ -50,6 +51,7 @@
             var railTop = portraitTargetHeight;
             rail.style.top = railTop + 'px';
             rail.style.bottom = 'auto';
+            rail.style.left = pRect.left + 'px';
         }
 
         // Force rail width = portrait width + 2*gap where gap = clamp(20px, 4vw, 64px)

@@ -8410,6 +8410,7 @@ h1, h2, h3, h4, h5,
 .hero-nameplate-rail {
   background: #0a0a0a; /* Dark flanking gaps */
   width: auto; /* JS sets width = portraitWidth + 2*gap */
+  height: 48px;
   position: absolute;
   bottom: 0;
   left: 0;
