@@ -29,7 +29,7 @@
     function flushDock() {
         var pRect = portrait.getBoundingClientRect();
         var hRect = hero.getBoundingClientRect();
-        var railTop = pRect.bottom - hRect.top - 2; // 2px hairline overlap
+        var railTop = pRect.bottom - hRect.top; // flush, zero gap
         rail.style.top = railTop + 'px';
         rail.style.bottom = 'auto';
     }
