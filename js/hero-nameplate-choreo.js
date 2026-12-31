@@ -156,6 +156,7 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pageshow', onScroll);
     window.addEventListener('resize', flushDock);
+    window.addEventListener('load', flushDock);
 
     // Initial call
     onScroll();
