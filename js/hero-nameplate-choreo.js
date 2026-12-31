@@ -64,15 +64,15 @@
         bar.style.setProperty('width', portraitWidth + 'px', 'important');
         bar.style.setProperty('left', gap + 'px', 'important');
 
-        // Center #hero-rail-name plate under the portrait cutout
+        // Center #hero-rail-name plate under the portrait cutout (plate width = portrait width)
         var portraitCenter = pRect.left + pRect.width / 2;
         var railLeft = rRect.left;
-        var targetPlateWidth = Math.min(Math.max(portraitWidth * 1.04, 340), rRect.width - 16);
+        var targetPlateWidth = Math.min(Math.max(portraitWidth, 340), rRect.width);
         railName.style.setProperty('width', targetPlateWidth + 'px', 'important');
 
         var desiredLeft = portraitCenter - railLeft - targetPlateWidth / 2;
-        var clampMin = 16;
-        var clampMax = Math.max(clampMin, rRect.width - targetPlateWidth - 16);
+        var clampMin = 0;
+        var clampMax = Math.max(clampMin, rRect.width - targetPlateWidth);
         var nameLeft = Math.min(Math.max(desiredLeft, clampMin), clampMax);
         railName.style.left = nameLeft + 'px';
     }
