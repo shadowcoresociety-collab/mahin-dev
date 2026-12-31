@@ -1,6 +1,8 @@
 // Mahin: Hero Nameplate Scroll Choreography
 // GPU-only, 60fps, reversible scroll-driven animation
-// Stages: Resting -> Hydraulic Press -> Micro-Lines -> Rope-Pull Notice Bar -> Marquee
+// Rail stays inside hero section (position: relative), scrolls with page.
+// Notice bar is absolute within rail, latches at scrollY >= 320.
+// When scrolled past hero into #about, rail scrolls up with hero—no lingering bottom bar.
 
 (function() {
     'use strict';
@@ -22,7 +24,6 @@
     var currentStage = 0; // 0=resting, 1=press, 2=lines, 3=notice
     var marqueeX = 0;
     var marqueeWidth = 0;
-    var marqueeContentWidth = 0;
 
     // Throttled scroll handler using requestAnimationFrame
     function onScroll() {
@@ -37,7 +38,6 @@
         var sy = lastScrollY;
 
         if (reduceMotion) {
-            // Reduced motion: show notice bar statically at scrollY >= 320
             if (sy >= 320) {
                 noticeBar.classList.add('visible');
                 marquee.style.transform = 'translate3d(0, 0, 0)';
@@ -111,24 +111,23 @@
             microLines.innerHTML = '';
             noticeBar.classList.add('visible');
 
-            // Continuous marquee animation
+            // Continuous marquee animation (right-to-left)
             if (!marqueeWidth) {
                 marqueeWidth = marquee.offsetWidth;
                 var clone = marquee.cloneNode(true);
                 marquee.parentNode.appendChild(clone);
-                marqueeContentWidth = marquee.offsetWidth * 2;
+                marqueeWidth = marquee.offsetWidth; // doubled width
                 clone.remove();
             }
             marqueeX -= 0.5; // pixels per frame
-            if (marqueeX <= -marqueeWidth) {
+            if (marqueeX <= -marqueeWidth / 2) {
                 marqueeX = 0;
             }
             marquee.style.transform = 'translate3d(' + marqueeX + 'px, 0, 0)';
         }
 
         if (stageChanged) {
-            // Force repaint to avoid stuck states
-            rail.offsetHeight;
+            rail.offsetHeight; // force repaint
         }
     }
 
