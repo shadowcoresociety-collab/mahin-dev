@@ -1,8 +1,7 @@
-// Mahin: Hero Nameplate Scroll Choreography
-// GPU-only, 60fps, reversible scroll-driven animation
-// Rail stays inside hero section (position: relative), scrolls with page.
-// Notice bar is absolute within rail, latches at scrollY >= 320.
-// When scrolled past hero into #about, rail scrolls up with hero—no lingering bottom bar.
+// Mahin: Hero Nameplate Scroll Choreography — Kinetic Transform + Always-On RTL Marquee
+// Rail stays inside hero section (position: absolute, bottom: 0), scrolls with page.
+// Notice bar is absolute within rail, latches at scrollY >= 260.
+// Marquee runs continuously (CSS animation) once InfoBar is revealed — decoupled from scroll.
 
 (function() {
     'use strict';
@@ -22,8 +21,7 @@
     var rafId = null;
     var lastScrollY = 0;
     var currentStage = 0; // 0=resting, 1=press, 2=lines, 3=notice
-    var marqueeX = 0;
-    var marqueeWidth = 0;
+    var marqueeStarted = false;
 
     // Throttled scroll handler using requestAnimationFrame
     function onScroll() {
@@ -38,11 +36,16 @@
         var sy = lastScrollY;
 
         if (reduceMotion) {
-            if (sy >= 320) {
+            if (sy >= 260) {
+                rail.classList.add('rail-kinetic', 'phase-unfold');
                 noticeBar.classList.add('visible');
-                marquee.style.transform = 'translate3d(0, 0, 0)';
+                marquee.classList.add('pause-on-hover');
+                marqueeStarted = true;
             } else {
+                rail.classList.remove('rail-kinetic', 'phase-press', 'phase-lines', 'phase-unfold');
                 noticeBar.classList.remove('visible');
+                marquee.classList.remove('pause-on-hover');
+                marqueeStarted = false;
             }
             return;
         }
@@ -55,75 +58,80 @@
                 currentStage = 0;
                 stageChanged = true;
             }
+            rail.classList.remove('rail-kinetic', 'phase-press', 'phase-lines', 'phase-unfold');
             railName.style.transform = 'translate3d(0, 0, 0) scaleX(1)';
             railName.style.opacity = '1';
             hydraulicPress.style.transform = 'scaleX(0)';
             microLines.innerHTML = '';
             noticeBar.classList.remove('visible');
+            marquee.classList.remove('pause-on-hover');
+            marqueeStarted = false;
         }
-        // Stage 1: Hydraulic Press (40 <= scrollY < 180)
-        else if (sy < 180) {
+        // Stage 1: Hydraulic Guillotine (40 <= scrollY < 140)
+        else if (sy < 140) {
             if (currentStage !== 1) {
                 currentStage = 1;
                 stageChanged = true;
             }
-            var progress = (sy - 40) / 140; // 0 to 1
-            var scaleX = 1 - progress * 0.9; // compress to 10% width
-            var translateX = -progress * 60; // move left
+            rail.classList.add('rail-kinetic', 'phase-press');
+            rail.classList.remove('phase-lines', 'phase-unfold');
+            var progress = (sy - 40) / 100; // 0 to 1
+            var scaleX = 1 - progress * 0.98; // compress to 2% width (2px seam)
+            var translateX = -progress * 60; // move left as it crushes
             railName.style.transform = 'translate3d(' + translateX + 'px, 0, 0) scaleX(' + scaleX + ')';
-            railName.style.opacity = Math.max(0.1, 1 - progress * 0.7).toString();
+            railName.style.opacity = Math.max(0.05, 1 - progress * 0.9).toString();
             hydraulicPress.style.transform = 'scaleX(' + progress + ')';
             microLines.innerHTML = '';
             noticeBar.classList.remove('visible');
+            marquee.classList.remove('pause-on-hover');
+            marqueeStarted = false;
         }
-        // Stage 2: Micro-Lines (180 <= scrollY < 320)
-        else if (sy < 320) {
+        // Stage 2: Laser Scan + Micro-Line Burst (140 <= scrollY < 260)
+        else if (sy < 260) {
             if (currentStage !== 2) {
                 currentStage = 2;
                 stageChanged = true;
             }
-            var progress = (sy - 180) / 140; // 0 to 1
-            railName.style.transform = 'translate3d(-60px, 0, 0) scaleX(0.1)';
-            railName.style.opacity = '0.3';
+            rail.classList.add('rail-kinetic', 'phase-lines');
+            rail.classList.remove('phase-press', 'phase-unfold');
+            var progress = (sy - 140) / 120; // 0 to 1
+            railName.style.transform = 'translate3d(-60px, 0, 0) scaleX(0.02)';
+            railName.style.opacity = '0.05';
             hydraulicPress.style.transform = 'scaleX(1)';
 
-            // Generate micro-lines streaking rightward
-            var lineCount = Math.floor(6 + progress * 6); // 6 to 12 lines
+            // Generate micro-lines streaking rightward (laser scan burst)
+            var lineCount = Math.floor(8 + progress * 10); // 8 to 18 lines
             var linesHTML = '';
             for (var i = 0; i < lineCount; i++) {
-                var delay = i * 0.1;
+                var delay = i * 0.05;
                 var lineProgress = (progress + delay) % 1;
-                var x = lineProgress * 120 + 20;
-                linesHTML += '<div class="micro-line" style="left: ' + x + 'px; width: ' + (20 + Math.random() * 40) + 'px; animation-delay: -' + delay + 's;"></div>';
+                var x = lineProgress * 140 + 10;
+                linesHTML += '<div class="micro-line" style="left: ' + x + 'px; width: ' + (15 + Math.random() * 50) + 'px; animation-delay: -' + delay + 's;"></div>';
             }
             microLines.innerHTML = linesHTML;
             noticeBar.classList.remove('visible');
+            marquee.classList.remove('pause-on-hover');
+            marqueeStarted = false;
         }
-        // Stage 3: Rope-Pull Notice Bar (scrollY >= 320)
+        // Stage 3: Magnetic Rail Unfold + InfoBar (scrollY >= 260)
         else {
             if (currentStage !== 3) {
                 currentStage = 3;
                 stageChanged = true;
             }
-            railName.style.transform = 'translate3d(-60px, 0, 0) scaleX(0.1)';
-            railName.style.opacity = '0.3';
+            rail.classList.add('rail-kinetic', 'phase-unfold');
+            rail.classList.remove('phase-press', 'phase-lines');
+            railName.style.transform = 'translate3d(-60px, 0, 0) scaleX(0.02)';
+            railName.style.opacity = '0.05';
             hydraulicPress.style.transform = 'scaleX(1)';
             microLines.innerHTML = '';
             noticeBar.classList.add('visible');
 
-            // Continuous marquee animation (right-to-left)
-            if (!marqueeWidth) {
-                marqueeWidth = marquee.offsetWidth;
-                var clone = marquee.cloneNode(true);
-                marquee.parentNode.appendChild(clone);
-                marqueeWidth = marquee.offsetWidth; // doubled width
-                clone.remove();
+            // Always-on RTL marquee — CSS animation, decoupled from scroll
+            if (!marqueeStarted) {
+                marquee.classList.add('pause-on-hover');
+                marqueeStarted = true;
             }
-            marqueeX -= 0.5; // pixels per frame
-            if (marqueeX <= -marqueeWidth / 2) {
-                marqueeX = 0;
-            }
-            marquee.style.transform = 'translate3d(' + marqueeX + 'px, 0, 0)';
         }
 
         if (stageChanged) {

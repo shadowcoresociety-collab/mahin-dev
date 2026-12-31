@@ -8416,6 +8416,7 @@ h1, h2, h3, h4, h5,
   left: 0;
   z-index: 5;
   overflow: hidden;
+  margin-top: -1px;
 }
 
 .hero-nameplate-rail-inner {
@@ -8444,6 +8445,36 @@ h1, h2, h3, h4, h5,
   white-space: nowrap;
   z-index: 10;
   position: relative;
+}
+
+/* ── Kinetic Transform: Guillotine Press ── */
+.rail-kinetic .hero-rail-name {
+  will-change: transform, opacity;
+}
+.rail-kinetic.phase-press .hero-rail-name {
+  transform-origin: right center;
+}
+.rail-kinetic.phase-press .hero-hydraulic-press {
+  will-change: transform;
+}
+.rail-kinetic.phase-lines .hero-hydraulic-press {
+  transform-origin: right center;
+}
+.rail-kinetic.phase-unfold .hero-hydraulic-press {
+  transform-origin: right center;
+}
+
+/* ── RTL Marquee (decoupled from scroll) ── */
+@keyframes mahinRtlMarquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.scroll-marquee {
+  display: flex;
+  animation: mahinRtlMarquee 14s linear infinite;
+}
+.scroll-marquee.pause-on-hover:hover {
+  animation-play-state: paused;
 }
 
 /* ── Typewriter Animation ── */
@@ -8519,14 +8550,15 @@ h1, h2, h3, h4, h5,
   pointer-events: none;
 }
 
-/* ── Scroll Notice Bar ── */
+/* ── Scroll Notice Bar (InfoBar) ── */
 .scroll-notice-bar {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
   height: 40px;
-  background: #141414;
+  background: #0d0d0d;
+  border-top: 1px solid #f5a623;
   border-bottom: 2px solid #f5a623;
   z-index: 9991;
   transform: translate3d(0, 120%, 0);
@@ -9904,7 +9936,8 @@ textarea.form-control {
   animation: heroZeroG 7s ease-in-out infinite;
   z-index: 1; }
 .owl-carousel.home-slider .slider-item {
-  padding-bottom: 120px !important; }
+  padding-bottom: 0 !important;
+}
 .owl-carousel.home-slider .owl-stage-outer {
   overflow: visible !important;
   height: auto !important; }
