@@ -8409,7 +8409,6 @@ h1, h2, h3, h4, h5,
 /* ── Hero Nameplate Rail ── */
 .hero-nameplate-rail {
   background: #f5a623; /* Amber rail matching portrait width */
-  width: auto; /* JS sets width = portraitWidth */
   height: 48px;
   position: absolute;
   bottom: 0;
@@ -8417,17 +8416,48 @@ h1, h2, h3, h4, h5,
   z-index: 5;
   overflow: hidden;
   margin-top: -1px;
+  display: flex;
+  justify-content: center;
 }
 
-.hero-rail-bar {
-  background: #f5a623; /* Amber bar matching portrait width */
+.hero-rail-left,
+.hero-rail-right {
+  background: #f5a623;
   height: 100%;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  width: 100%;
+  flex: 1 1 0;
+  min-width: 0;
 }
+
+.hero-rail-left-cap,
+.hero-rail-right-cap {
+  background: #0a0a0a;
+  height: 100%;
+  flex: 0 0 clamp(36px, 6vw, 110px);
+}
+
+.hero-rail-name {
+  background: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: clamp(16px, 1.45vw, 22px);
+  line-height: 1;
+  margin: 0;
+  padding: 10px 36px !important;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  z-index: 10;
+  position: static;
+  width: auto;
+  min-width: 340px;
+}
+
 
 /* ── Mobile: Hide rail & notice bar (PC-first design) ── */
 @media (max-width: 767px) {

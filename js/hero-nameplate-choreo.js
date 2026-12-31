@@ -35,8 +35,6 @@
         var pRect = portrait.getBoundingClientRect();
         var rRect = rail.getBoundingClientRect();
         var nRect = railName.getBoundingClientRect();
-        var bar = document.getElementById('hero-rail-bar');
-        var gap = Math.max(20, Math.min(4 * window.innerWidth / 100, 64));
 
         // Portrait fills hero minus rail
         var railHeight = rail.offsetHeight || 48;
@@ -51,24 +49,14 @@
 
         // Force rail width = portrait width + 2*gap (amber flanking on both sides)
         var portraitWidth = pRect.width;
+        var gap = Math.max(20, Math.min(4 * window.innerWidth / 100, 64));
         var railWidth = portraitWidth + 2 * gap;
         rail.style.setProperty('width', railWidth + 'px', 'important');
 
-        // Set amber bar width = portrait width, centered in rail
-        bar.style.setProperty('width', portraitWidth + 'px', 'important');
-        bar.style.setProperty('left', gap + 'px', 'important');
-
         // Center #hero-rail-name plate under the portrait cutout
-        var portraitCenter = pRect.left + pRect.width / 2;
-        var railLeft = pRect.left - gap;
-        var targetPlateWidth = Math.min(Math.max(portraitWidth - 32, 340), rRect.width);
+        var capWidth = Math.max(36, Math.min(4 * window.innerWidth / 100, 110));
+        var targetPlateWidth = Math.min(Math.max(portraitWidth - 2 * capWidth, 340), rRect.width);
         railName.style.setProperty('width', targetPlateWidth + 'px', 'important');
-
-        var desiredLeft = portraitCenter - railLeft - targetPlateWidth / 2;
-        var clampMin = 0;
-        var clampMax = Math.max(clampMin, rRect.width - targetPlateWidth);
-        var nameLeft = Math.min(Math.max(desiredLeft, clampMin), clampMax);
-        railName.style.left = nameLeft + 'px';
     }
 
     // Throttled scroll handler using requestAnimationFrame
