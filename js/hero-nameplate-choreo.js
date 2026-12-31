@@ -25,9 +25,12 @@
     var currentStage = 0; // 0=resting, 1=press, 2=lines, 3=notice
     var marqueeStarted = false;
 
-    // Flush dock: set portrait height and dock rail
+    // Flush dock: set portrait height and dock rail; center nameplate under portrait
     function flushDock() {
         var hRect = hero.getBoundingClientRect();
+        var pRect = portrait.getBoundingClientRect();
+        var rRect = rail.getBoundingClientRect();
+        var nRect = railName.getBoundingClientRect();
         var isMobile = window.innerWidth < 992;
 
         if (isMobile) {
@@ -47,6 +50,15 @@
             rail.style.top = railTop + 'px';
             rail.style.bottom = 'auto';
         }
+
+        // Center #hero-rail-name plate under the portrait cutout
+        var portraitCenter = pRect.left + pRect.width / 2;
+        var railLeft = rRect.left;
+        var desiredLeft = portraitCenter - railLeft - nRect.width / 2;
+        var clampMin = 16;
+        var clampMax = Math.max(clampMin, rRect.width - nRect.width - 16);
+        var nameLeft = Math.min(Math.max(desiredLeft, clampMin), clampMax);
+        railName.style.left = nameLeft + 'px';
     }
 
     // Throttled scroll handler using requestAnimationFrame

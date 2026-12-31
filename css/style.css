@@ -8421,11 +8421,10 @@ h1, h2, h3, h4, h5,
 
 .hero-nameplate-rail-inner {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: center;
   height: 100%;
   position: relative;
-  padding-right: clamp(16px, 4vw, 32px);
   max-width: 100%;
 }
 
@@ -8444,7 +8443,9 @@ h1, h2, h3, h4, h5,
   text-transform: uppercase;
   white-space: nowrap;
   z-index: 10;
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 /* ── Kinetic Transform: Guillotine Press ── */
