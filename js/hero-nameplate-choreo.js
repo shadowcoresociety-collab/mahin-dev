@@ -25,18 +25,28 @@
     var currentStage = 0; // 0=resting, 1=press, 2=lines, 3=notice
     var marqueeStarted = false;
 
-    // Flush dock: set portrait height to fill hero minus rail, then dock rail flush
+    // Flush dock: set portrait height and dock rail
     function flushDock() {
         var hRect = hero.getBoundingClientRect();
-        var railHeight = rail.offsetHeight || 48;
-        // Set portrait height to fill hero minus rail height (with !important to override CSS)
-        var portraitTargetHeight = hRect.height - railHeight;
-        portrait.style.setProperty('height', portraitTargetHeight + 'px', 'important');
-        portrait.style.setProperty('max-height', 'none', 'important');
-        // Position rail at portrait bottom (flush)
-        var railTop = portraitTargetHeight;
-        rail.style.top = railTop + 'px';
-        rail.style.bottom = 'auto';
+        var isMobile = window.innerWidth < 992;
+
+        if (isMobile) {
+            // On mobile: portrait 40% of hero, rail at hero bottom via CSS
+            var portraitHeight = Math.round(hRect.height * 0.4);
+            portrait.style.setProperty('height', portraitHeight + 'px', 'important');
+            portrait.style.setProperty('max-height', 'none', 'important');
+            rail.style.top = 'auto';
+            rail.style.bottom = '0';
+        } else {
+            // On desktop: portrait fills hero minus rail, rail flush with portrait bottom
+            var railHeight = rail.offsetHeight || 48;
+            var portraitTargetHeight = hRect.height - railHeight;
+            portrait.style.setProperty('height', portraitTargetHeight + 'px', 'important');
+            portrait.style.setProperty('max-height', 'none', 'important');
+            var railTop = portraitTargetHeight;
+            rail.style.top = railTop + 'px';
+            rail.style.bottom = 'auto';
+        }
     }
 
     // Throttled scroll handler using requestAnimationFrame
