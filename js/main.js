@@ -107,8 +107,7 @@
 	});
 
 	function fixStageOuter() {
-		$slider.find('.owl-stage-outer').css({'overflow': 'visible', 'height': 'auto'});
-		$slider.find('.slider-item').css({'padding-bottom': '120px', 'height': 'auto'});
+		$slider.find('.owl-stage-outer').css({'overflow': 'visible'});
 	}
 
 	// Fix immediately, on Owl events, and periodic fallback
