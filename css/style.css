@@ -8408,8 +8408,8 @@ h1, h2, h3, h4, h5,
 
 /* ── Hero Nameplate Rail ── */
 .hero-nameplate-rail {
-  background: #0a0a0a; /* Dark flanking gaps */
-  width: auto; /* JS sets width = portraitWidth + 2*gap */
+  background: #f5a623; /* Amber rail matching portrait width */
+  width: auto; /* JS sets width = portraitWidth */
   height: 48px;
   position: absolute;
   bottom: 0;
@@ -8420,12 +8420,13 @@ h1, h2, h3, h4, h5,
 }
 
 .hero-rail-bar {
-  background: #f5a623; /* Amber bar inside dark rail */
+  background: #f5a623; /* Amber bar matching portrait width */
   height: 100%;
   position: absolute;
   top: 0;
   left: 0;
   z-index: 1;
+  width: 100%;
 }
 
 .hero-nameplate-rail-inner {
