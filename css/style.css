@@ -8433,10 +8433,10 @@ h1, h2, h3, h4, h5,
   color: #0a0a0a;
   font-family: 'Poppins', sans-serif;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: clamp(18px, 1.8vw, 24px) !important;
   letter-spacing: 0.08em;
   margin: 0;
-  padding: 0 clamp(16px, 4vw, 32px);
+  padding: 10px 36px !important;
   height: 100%;
   display: flex;
   align-items: center;
@@ -8446,6 +8446,9 @@ h1, h2, h3, h4, h5,
   position: absolute;
   top: 0;
   left: 0;
+  width: auto !important;
+  min-width: 340px !important;
+  max-width: none !important;
 }
 
 /* ── Kinetic Transform: Guillotine Press ── */
