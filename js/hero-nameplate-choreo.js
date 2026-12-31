@@ -1,5 +1,5 @@
 // Mahin: Hero Nameplate Scroll Choreography — Kinetic Transform + Always-On RTL Marquee
-// Rail stays inside hero section (position: absolute, bottom: 0), scrolls with page.
+// Rail stays inside hero section, flush with portrait bottom, scrolls with page.
 // Notice bar is absolute within rail, latches at scrollY >= 260.
 // Marquee runs continuously (CSS animation) once InfoBar is revealed — decoupled from scroll.
 
@@ -12,8 +12,10 @@
     var microLines = document.getElementById('hero-micro-lines');
     var noticeBar = document.getElementById('scroll-notice-bar');
     var marquee = document.getElementById('scroll-marquee');
+    var hero = document.querySelector('.hero');
+    var portrait = document.querySelector('.one-third.js-fullheight.hero-float');
 
-    if (!rail || !railName || !hydraulicPress || !microLines || !noticeBar || !marquee) {
+    if (!rail || !railName || !hydraulicPress || !microLines || !noticeBar || !marquee || !hero || !portrait) {
         return;
     }
 
@@ -22,6 +24,15 @@
     var lastScrollY = 0;
     var currentStage = 0; // 0=resting, 1=press, 2=lines, 3=notice
     var marqueeStarted = false;
+
+    // Flush dock: position rail exactly at portrait bottom edge
+    function flushDock() {
+        var pRect = portrait.getBoundingClientRect();
+        var hRect = hero.getBoundingClientRect();
+        var railTop = pRect.bottom - hRect.top - 1; // 1px hairline overlap
+        rail.style.top = railTop + 'px';
+        rail.style.bottom = 'auto';
+    }
 
     // Throttled scroll handler using requestAnimationFrame
     function onScroll() {
@@ -47,6 +58,7 @@
                 marquee.classList.remove('pause-on-hover');
                 marqueeStarted = false;
             }
+            flushDock();
             return;
         }
 
@@ -134,6 +146,8 @@
             }
         }
 
+        flushDock();
+
         if (stageChanged) {
             rail.offsetHeight; // force repaint
         }
@@ -141,6 +155,7 @@
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pageshow', onScroll);
+    window.addEventListener('resize', flushDock);
 
     // Initial call
     onScroll();
