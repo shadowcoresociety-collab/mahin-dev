@@ -27,7 +27,10 @@
 
     // Flush dock: set portrait height and dock rail; force nameplate width proportional to portrait
     function flushDock() {
-            var hRect = hero.getBoundingClientRect();
+        // Guard: desktop only (>= 768px). Mobile bypasses rail entirely.
+        if (!window.matchMedia('(min-width: 768px)').matches) return;
+
+        var hRect = hero.getBoundingClientRect();
             var pRect = portrait.getBoundingClientRect();
             var rRect = rail.getBoundingClientRect();
             var nRect = railName.getBoundingClientRect();

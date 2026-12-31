@@ -8429,6 +8429,14 @@ h1, h2, h3, h4, h5,
   width: 100%;
 }
 
+/* ── Mobile: Hide rail & notice bar (PC-first design) ── */
+@media (max-width: 767px) {
+  .hero-nameplate-rail,
+  .scroll-notice-bar {
+    display: none !important;
+  }
+}
+
 .hero-nameplate-rail-inner {
   display: flex;
   justify-content: center;
