@@ -9938,9 +9938,24 @@ textarea.form-control {
 .owl-carousel.home-slider .slider-item {
   padding-bottom: 0 !important;
 }
+.hero .home-slider.owl-carousel {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+.hero .home-slider.owl-carousel .slider-item {
+  height: 100% !important;
+}
+.hero .home-slider.owl-carousel .slider-item .container {
+  height: 100%;
+}
+.hero .home-slider.owl-carousel .slider-item .container .row {
+  height: 100%;
+}
 .owl-carousel.home-slider .owl-stage-outer {
   overflow: visible !important;
-  height: auto !important; }
+  height: auto !important;
+}
 @keyframes heroZeroG {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-12px); } }
