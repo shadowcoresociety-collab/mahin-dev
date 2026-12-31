@@ -47,7 +47,7 @@
         var railTop = portraitTargetHeight;
         rail.style.top = railTop + 'px';
         rail.style.bottom = 'auto';
-        rail.style.left = pRect.left + 'px';
+        rail.style.left = (pRect.left - gap) + 'px';
 
         // Force rail width = portrait width + 2*gap (amber flanking on both sides)
         var portraitWidth = pRect.width;
