@@ -9971,7 +9971,7 @@ textarea.form-control {
   width: 100%;
   z-index: 1; }
 .one-third.js-fullheight.hero-float {
-  height: calc(100vh - 124px) !important;
+  height: 100% !important;
   min-height: 200px;
   margin-bottom: 0;
   display: block;
