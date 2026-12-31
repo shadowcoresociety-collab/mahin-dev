@@ -9956,7 +9956,11 @@ textarea.form-control {
   width: 100%;
   z-index: 1; }
 .one-third.js-fullheight.hero-float {
-  height: 750px !important; }
+  height: calc(100vh - 124px) !important;
+  margin-bottom: 0;
+  display: block;
+  vertical-align: bottom;
+}
 .owl-carousel.home-slider .owl-stage-outer {
   overflow: visible !important;
   height: auto !important; }
