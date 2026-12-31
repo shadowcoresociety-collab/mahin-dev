@@ -51,9 +51,10 @@
             rail.style.bottom = 'auto';
         }
 
-        // Force nameplate width proportional to portrait: width = min(max(portraitRect.width * 1.04, 340), railRect.width - 96)
+        // Force nameplate width proportional to portrait: width = min(max(portraitRect.width * 1.04, 340), railRect.width - clampMargin)
         var portraitWidth = pRect.width;
-        var targetPlateWidth = Math.min(Math.max(portraitWidth * 1.04, 340), rRect.width - 96);
+        var clampMargin = isMobile ? 32 : 96;
+        var targetPlateWidth = Math.min(Math.max(portraitWidth * 1.04, 340), rRect.width - clampMargin);
         railName.style.setProperty('width', targetPlateWidth + 'px', 'important');
 
         // Center #hero-rail-name plate under the portrait cutout
