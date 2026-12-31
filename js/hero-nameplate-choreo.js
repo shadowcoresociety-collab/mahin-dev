@@ -44,9 +44,11 @@
                 var portraitHeight = Math.round(hRect.height * 0.4);
                 portrait.style.setProperty('height', portraitHeight + 'px', 'important');
                 portrait.style.setProperty('max-height', 'none', 'important');
+                // Center rail on portrait, clamp to viewport bounds
+                var railLeft = Math.max(0, Math.min(pRect.left - gap, window.innerWidth - railWidth));
                 rail.style.top = 'auto';
                 rail.style.bottom = '0';
-                rail.style.left = pRect.left + 'px';
+                rail.style.left = railLeft + 'px';
             } else {
                 // On desktop: portrait fills hero minus rail, rail flush with portrait bottom
                 var railHeight = rail.offsetHeight || 48;
