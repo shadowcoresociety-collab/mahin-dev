@@ -238,50 +238,48 @@ carousel();
 	})();
 
 
-	// Mahin: hero typewriter effect cycling through core domains
-	// (idempotent: guarded by data attribute; respects prefers-reduced-motion)
+	// Mahin: hero typewriter effect — single node, letter-by-letter loop
+	// respects prefers-reduced-motion; only ONE #hero-typewriter-text + ONE #hero-typewriter-caret
 	var heroTyping = function() {
-		var $els = $('.typewriter-item');
-		if ($els.length === 0) return;
-		var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		var phrases = $els.map(function() { return $(this).attr('data-typewriter-text'); }).get();
-		var idx = 0;
-		var charIdx = 0;
-		var isDeleting = false;
-		var $active = $els.eq(idx);
+	    var $text = $('#hero-typewriter-text');
+	    if ($text.length === 0) return;
+	    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	    var phrases = ["SaaS Building", "Automation Development", "Agentic Workflows", "Cybersecurity"];
+	    var idx = 0;
+	    var charIdx = 0;
+	    var isDeleting = false;
 
-		if (reduceMotion) {
-			$active.text(phrases[0]).css('opacity', 1).css('visibility', 'visible');
-			return;
-		}
+	    if (reduceMotion) {
+	        $text.text(phrases[0]).show();
+	        return;
+	    }
 
-		function type() {
-			var currentPhrase = phrases[idx];
-			if (isDeleting) {
-				$active.text(currentPhrase.substring(0, charIdx - 1));
-				charIdx--;
-			} else {
-				$active.text(currentPhrase.substring(0, charIdx + 1));
-				charIdx++;
-			}
+	    function type() {
+	        var currentPhrase = phrases[idx];
+	        if (isDeleting) {
+	            $text.text(currentPhrase.substring(0, charIdx - 1));
+	            charIdx--;
+	        } else {
+	            $text.text(currentPhrase.substring(0, charIdx + 1));
+	            charIdx++;
+	        }
 
-			var typingSpeed = isDeleting ? 35 : 65;
+	        var typingSpeed = isDeleting ? 35 : 65;
 
-			if (!isDeleting && charIdx === currentPhrase.length) {
-				typingSpeed = 1400; // hold
-				isDeleting = true;
-			} else if (isDeleting && charIdx === 0) {
-				isDeleting = false;
-				idx = (idx + 1) % phrases.length;
-				$active = $els.eq(idx);
-				typingSpeed = 350; // pause before next phrase
-			}
+	        if (!isDeleting && charIdx === currentPhrase.length) {
+	            typingSpeed = 1400; // hold
+	            isDeleting = true;
+	        } else if (isDeleting && charIdx === 0) {
+	            isDeleting = false;
+	            idx = (idx + 1) % phrases.length;
+	            typingSpeed = 350; // pause before next phrase
+	        }
 
-			setTimeout(type, typingSpeed);
-		}
+	        setTimeout(type, typingSpeed);
+	    }
 
-		$active.css('opacity', 1).css('visibility', 'visible');
-		setTimeout(type, 800);
+	    $text.text('').show();
+	    setTimeout(type, 800);
 	};
 
 	// Mahin: skill graph multi-stage animation (blink -> full 100% -> unfull 0% -> destination mark)

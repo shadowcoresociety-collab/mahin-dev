@@ -8466,7 +8466,23 @@ h1, h2, h3, h4, h5,
   50% { opacity: 0; }
 }
 
-/* ── Scroll Choreography Elements ── */
+/* ── Single Typewriter ── */
+#hero-typewriter-text {
+  display: inline-block;
+  white-space: nowrap;
+  min-height: 1.2em;
+}
+
+#hero-typewriter-caret {
+  display: inline-block;
+  margin-left: 2px;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
 .hero-hydraulic-press {
   position: absolute;
   top: 0;
