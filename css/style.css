@@ -8408,9 +8408,8 @@ h1, h2, h3, h4, h5,
 
 /* ── Hero Nameplate Rail ── */
 .hero-nameplate-rail {
-  width: 100%;
-  height: 48px;
-  background: #f5a623;
+  background: #0a0a0a; /* Dark flanking gaps */
+  width: auto; /* JS sets width = portraitWidth + 2*gap */
   position: absolute;
   bottom: 0;
   left: 0;
@@ -8419,36 +8418,46 @@ h1, h2, h3, h4, h5,
   margin-top: -1px;
 }
 
+.hero-rail-bar {
+  background: #f5a623; /* Amber bar inside dark rail */
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
 .hero-nameplate-rail-inner {
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
   height: 100%;
   position: relative;
-  max-width: 100%;
+  width: 100%;
 }
 
 .hero-rail-name {
   background: #ffffff;
   color: #0a0a0a;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
   font-weight: 700;
-  font-size: clamp(18px, 1.8vw, 24px) !important;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: clamp(16px, 1.45vw, 22px);
+  line-height: 1;
   margin: 0;
   padding: 10px 36px !important;
   height: 100%;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  text-transform: uppercase;
+  justify-content: center;
+  text-align: center;
   white-space: nowrap;
   z-index: 10;
   position: absolute;
   top: 0;
-  left: 0;
-  width: auto !important;
+  width: auto;
   min-width: 340px !important;
-  max-width: none !important;
 }
 
 /* ── Kinetic Transform: Guillotine Press ── */

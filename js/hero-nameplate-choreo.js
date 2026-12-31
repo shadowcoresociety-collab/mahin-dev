@@ -31,6 +31,7 @@
         var pRect = portrait.getBoundingClientRect();
         var rRect = rail.getBoundingClientRect();
         var nRect = railName.getBoundingClientRect();
+        var bar = document.getElementById('hero-rail-bar');
         var isMobile = window.innerWidth < 992;
 
         if (isMobile) {
@@ -51,15 +52,22 @@
             rail.style.bottom = 'auto';
         }
 
-        // Force nameplate width proportional to portrait: width = min(max(portraitRect.width * 1.04, 340), railRect.width - clampMargin)
+        // Force rail width = portrait width + 2*gap where gap = clamp(20px, 4vw, 64px)
         var portraitWidth = pRect.width;
-        var clampMargin = isMobile ? 12 : 96;
-        var targetPlateWidth = Math.min(Math.max(portraitWidth * 1.04, 340), rRect.width - clampMargin);
-        railName.style.setProperty('width', targetPlateWidth + 'px', 'important');
+        var gap = Math.max(20, Math.min(4 * window.innerWidth / 100, 64));
+        var railWidth = portraitWidth + 2 * gap;
+        rail.style.setProperty('width', railWidth + 'px', 'important');
+
+        // Set amber bar width = portrait width
+        bar.style.setProperty('width', portraitWidth + 'px', 'important');
+        bar.style.setProperty('left', gap + 'px', 'important');
 
         // Center #hero-rail-name plate under the portrait cutout
         var portraitCenter = pRect.left + pRect.width / 2;
         var railLeft = rRect.left;
+        var targetPlateWidth = Math.min(Math.max(portraitWidth * 1.04, 340), rRect.width - 16);
+        railName.style.setProperty('width', targetPlateWidth + 'px', 'important');
+
         var desiredLeft = portraitCenter - railLeft - targetPlateWidth / 2;
         var clampMin = 16;
         var clampMax = Math.max(clampMin, rRect.width - targetPlateWidth - 16);
